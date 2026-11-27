@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Maniax Park Checks</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{--navy:#072E43;--blue:#064C73;--orange:#EF8B1E;--green:#8BC400;--red:#DA291C;--amber:#F2B705;--ink:#212529;--muted:#6b7785;--line:#e3e8ee;--bg:#f4f6f8;--ok:#2e9e44}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:Poppins,Arial,sans-serif;font-size:15px}
+header{background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;padding:14px 16px;position:sticky;top:0;z-index:20}
+header .row{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:1200px;margin:0 auto}
+.brand small{display:block;font-size:10px;font-weight:700;letter-spacing:1px;color:var(--green)}
+.brand b{font-size:18px;font-weight:800}.brand b span{color:var(--orange)}
+.hbtn{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:10px;padding:8px 12px;font:600 13px Poppins,Arial;cursor:pointer}
+main{max-width:1200px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);margin-bottom:14px}
+h2{font-size:18px;color:var(--navy);margin-bottom:8px}
+h3{font-size:15px;color:var(--blue);margin:14px 0 8px}
+label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin:10px 0 4px;text-transform:uppercase;letter-spacing:.4px}
+select,input,textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:15px Poppins,Arial;background:#fff;color:var(--ink)}
+textarea{min-height:70px}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:15px;font:700 16px Poppins,Arial;cursor:pointer;margin-top:12px}
+.btn.big{padding:22px;font-size:19px}
+.b-orange{background:var(--orange);color:#fff}.b-navy{background:var(--navy);color:#fff}.b-light{background:#e6eef4;color:var(--blue)}
+.b-red{background:var(--red);color:#fff}.b-green{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.5}
+.muted{color:var(--muted);font-size:13px}
+.hide{display:none!important}
+.err{background:#fdecea;color:#8a1c12;border-radius:12px;padding:12px;margin:10px 0;font-size:14px}
+.okmsg{background:#e9f6ec;color:#1e6b34;border-radius:12px;padding:12px;margin:10px 0;font-size:14px}
+.link{background:none;border:0;color:var(--blue);font:600 14px Poppins,Arial;text-decoration:underline;cursor:pointer;margin-top:14px}
+/* scanner */
+#scanWrap{position:relative;background:#000;border-radius:16px;overflow:hidden;aspect-ratio:3/4;max-height:70vh}
+#scanVideo{width:100%;height:100%;object-fit:cover}
+#scanFrame{position:absolute;inset:18%;border:4px solid var(--orange);border-radius:18px;box-shadow:0 0 0 2000px rgba(0,0,0,.35)}
+/* checklist */
+.sec{font-size:12px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.8px;margin:18px 0 6px}
+.item{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:#fff}
+.item.fail{border-color:var(--red);background:#fff6f5}
+.item.done{border-color:#cfe7d4}
+.item p{font-size:15px;line-height:1.4;margin-bottom:10px}
+.item p i{color:var(--muted);font-style:normal;font-size:12px;margin-right:6px}
+.yn{display:flex;gap:8px}
+.yn button{flex:1;border:2px solid var(--line);background:#fff;border-radius:12px;padding:13px 6px;font:700 15px Poppins,Arial;cursor:pointer;color:var(--ink)}
+.yn button.on.y{background:var(--ok);border-color:var(--ok);color:#fff}
+.yn button.on.n{background:var(--red);border-color:var(--red);color:#fff}
+.yn button.on.na{background:#7a8794;border-color:#7a8794;color:#fff}
+.failbox{margin-top:10px}
+.thumb{max-width:120px;border-radius:10px;margin-top:8px;display:block}
+.photoBtn{background:#fff;border:2px dashed var(--red);color:var(--red);border-radius:12px;padding:12px;width:100%;font:700 14px Poppins,Arial;margin-top:8px;cursor:pointer}
+.sticky{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px;z-index:5}
+.progress{font-size:13px;color:var(--muted);text-align:center}
+/* area list */
+.cl{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;cursor:pointer;background:#fff}
+.chip{display:inline-block;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+.s-DONE{background:#e3f4e6;color:#1e6b34}.s-LATE{background:#fff3d1;color:#7a5800}.s-MISSED{background:#fde3e1;color:#a0170c}
+.s-OVERDUE{background:#ffe2cc;color:#9a3d00}.s-OPEN{background:#e2eef8;color:var(--blue)}.s-UPCOMING{background:#eef0f2;color:#6b7785}
+/* pin */
+.modal{position:fixed;inset:0;background:rgba(7,46,67,.6);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;border-radius:20px 20px 0 0;padding:18px;width:100%;max-width:460px;max-height:92vh;overflow:auto}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:20px}}
+.dots{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.dots span{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue)}
+.dots span.f{background:var(--blue)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{padding:18px;border-radius:14px;border:0;background:#e6eef4;font:700 22px Poppins,Arial;color:var(--navy);cursor:pointer}
+/* manager */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.tabs button{flex:0 0 auto;border:0;background:#fff;border-radius:12px;padding:10px 14px;font:600 14px Poppins,Arial;color:var(--blue);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.tabs button.on{background:var(--navy);color:#fff}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-bottom:14px}
+.tile{background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.tile b{display:block;font-size:24px;color:var(--navy)}
+.tile small{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+.tile.red b{color:var(--red)}.tile.amber b{color:#b88600}.tile.green b{color:var(--ok)}
+.parks{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.prow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
+.prow:last-child{border-bottom:0}
+.dot{width:12px;height:12px;border-radius:50%;flex:0 0 12px;margin-top:4px}
+.d-DONE{background:var(--ok)}.d-LATE{background:var(--amber)}.d-MISSED{background:var(--red)}.d-OVERDUE{background:#f06a00}.d-OPEN{background:var(--blue)}.d-UPCOMING{background:#c5ccd3}
+.prow .t{flex:1}.prow .t b{display:block;font-weight:600;color:var(--ink)}
+.prow.MISSED{background:#fff1f0;margin:0 -8px;padding:9px 8px;border-radius:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;padding:8px 6px;border-bottom:1px solid var(--line)}
+.tbl td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr.click{cursor:pointer}
+.scroll{overflow-x:auto}
+.flag{color:var(--red);font-weight:600}
+.al{border-left:5px solid var(--red);background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.al.FALSIFICATION{border-left-color:var(--blue)}.al.MISSED{border-left-color:#f06a00}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hours{display:grid;grid-template-columns:60px 1fr 1fr;gap:6px;align-items:center}
+.hours span{font-weight:600;font-size:13px}
+.qrcard{border:2px solid var(--navy);border-radius:16px;padding:14px;text-align:center;width:300px;display:inline-block;margin:8px;vertical-align:top;background:#fff}
+.qrcard img{width:220px;height:220px;image-rendering:pixelated}
+.qrcard h4{font-size:17px;color:var(--navy);margin:6px 0 2px}
+.qrcard p{font-size:11px;color:var(--muted)}
+#printArea{display:none}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
+@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;left:0;top:0;width:100%}header,footer{display:none}}
+</style>
+</head>
+<body>
+<header><div class="row">
+  <div class="brand"><small>AIR MANIAX . STREET MANIAX</small><b>Maniax <span>Park Checks</span></b></div>
+  <div><button class="hbtn hide" id="hdrHome" onclick="goHome()">Home</button> <button class="hbtn" id="hdrMgr" onclick="openManager()">Manager</button></div>
+</div></header>
+
+<main>
+  <div id="bootErr" class="err hide"></div>
+
+  <!-- HOME -->
+  <section id="vHome" class="hide">
+    <div class="card">
+      <h2>Start a check</h2>
+      <label for="selPark">Park</label>
+      <select id="selPark" onchange="onPark()"></select>
+      <label for="selStaff">Your name</label>
+      <select id="selStaff" onchange="saveLocal()"></select>
+      <button class="btn big b-orange" onclick="startScan()">Scan a check point</button>
+      <p class="muted" style="margin-top:12px">Scan the code at the check point with this screen, not with your phone camera app. Your location and the time are recorded with every check.</p>
+    </div>
+  </section>
+
+  <!-- SCAN -->
+  <section id="vScan" class="hide">
+    <div class="card">
+      <h2>Point at the check point code</h2>
+      <div id="scanWrap"><video id="scanVideo" playsinline muted></video><div id="scanFrame"></div></div>
+      <canvas id="scanCanvas" class="hide"></canvas>
+      <div id="scanMsg" class="muted" style="margin-top:10px">Starting camera</div>
+      <button class="btn b-light" onclick="stopScan();goHome()">Cancel</button>
+    </div>
+  </section>
+
+  <!-- AREA: pick checklist -->
+  <section id="vArea" class="hide">
+    <div class="card">
+      <h2 id="areaTitle"></h2>
+      <p class="muted" id="areaSub"></p>
+      <div id="areaList" style="margin-top:12px"></div>
+      <button class="btn b-light" onclick="goHome()">Cancel</button>
+    </div>
+  </section>
+
+  <!-- CHECKLIST FORM -->
+  <section id="vForm" class="hide">
+    <div class="card">
+      <h2 id="formTitle"></h2>
+      <p class="muted" id="formSub"></p>
+      <div id="formItems"></div>
+      <div class="sticky">
+        <div class="progress" id="formProg"></div>
+        <button class="btn b-orange" id="formSubmit" onclick="askPin('checklist')">Submit</button>
+        <button class="link" onclick="goHome()">Cancel this check</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ENERGY FORM -->
+  <section id="vEnergy" class="hide">
+    <div class="card">
+      <h2 id="enTitle"></h2>
+      <p class="muted" id="enSub"></p>
+      <div id="enBody"></div>
+      <div id="enPhotoBox" class="hide">
+        <label>Photo of the problem</label>
+        <button class="photoBtn" onclick="pickPhoto('energy')">Take photo</button>
+        <img id="enThumb" class="thumb hide" alt="">
+        <label for="enComment">Comment</label>
+        <textarea id="enComment" placeholder="What is wrong and what you did"></textarea>
+      </div>
+      <button class="btn b-orange" onclick="askPin('energy')">Submit</button>
+      <button class="link" onclick="goHome()">Cancel this check</button>
+    </div>
+  </section>
+
+  <!-- DONE -->
+  <section id="vDone" class="hide">
+    <div class="card" style="text-align:center">
+      <div style="font-size:54px;color:var(--ok);font-weight:800">&#10003;</div>
+      <h2 id="doneTitle">Submitted</h2>
+      <p class="muted" id="doneSub"></p>
+      <button class="btn big b-orange" onclick="startScan()">Scan next check point</button>
+      <button class="btn b-light" onclick="goHome()">Done</button>
+    </div>
+  </section>
+
+  <!-- MANAGER -->
+  <section id="vMgr" class="hide">
+    <div class="tabs" id="mgrTabs"></div>
+    <div id="mgrBody"></div>
+  </section>
+
+  <input type="file" id="photoInput" accept="image/*" capture="environment" class="hide">
+  <div id="printArea"></div>
+</main>
+<footer>Maniax Park Checks v1.0 . View Emirates Sports Club LLC</footer>
+
+<div id="pinModal" class="modal hide">
+  <div class="sheet">
+    <h2 id="pinTitle">Enter your PIN</h2>
+    <p class="muted" id="pinSub"></p>
+    <div id="pinWho" class="hide">
+      <label for="pinStaff">Name</label>
+      <select id="pinStaff"></select>
+    </div>
+    <div class="dots" id="pinDots"></div>
+    <div id="pinErr" class="err hide"></div>
+    <div class="pad" id="pinPad"></div>
+    <button class="btn b-light" onclick="closePin()">Cancel</button>
+  </div>
+</div>
+
+<div id="infoModal" class="modal hide">
+  <div class="sheet">
+    <div id="infoBody"></div>
+    <button class="btn b-light" onclick="hide('infoModal')">Close</button>
+  </div>
+</div>
+
+<script>
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbwjXowZpIGy1zPCLzOjbKcGTdsjojfHJu0czRfUX53lapHTCOmApnmSstRflvwylrI/exec';
+var VERSION = '1.0';
+var S = { boot: null, scan: null, answers: {}, energy: {}, photoTarget: null, pos: null, watchId: null, stream: null, scanning: false, mgr: null, mgrTab: 'dash', dashDate: null, dashOnlyProblems: false, pinMode: null, pin: '', busy: false };
+
+// ---------------------------------------------------------------- utilities
+function $(id) { return document.getElementById(id); }
+function show(id) { $(id).classList.remove('hide'); }
+function hide(id) { $(id).classList.add('hide'); }
+function esc(t) { return String(t === undefined || t === null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+function ssSet(k, v) { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+function todayDubai() {
+  var d = new Date(Date.now() + 4 * 3600 * 1000);
+  return d.toISOString().substring(0, 10);
+}
+
+async function api(action, payload) {
+  var body = Object.assign({ action: action }, payload || {});
+  var waits = [0, 1500, 3000];
+  var lastErr = null;
+  for (var i = 0; i < waits.length; i++) {
+    if (waits[i]) await sleep(waits[i]);
+    try {
+      var r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' });
+      if (!r.ok) throw new Error('Server returned ' + r.status);
+      var j = await r.json();
+      if (j && j.ok === false && /Session expired/.test(j.error || '')) { ssSet('mxpc_session', null); S.mgr = null; }
+      return j;
+    } catch (e) { lastErr = e; }
+  }
+  return { ok: false, error: 'Could not reach the server. Check the signal and try again. (' + (lastErr ? lastErr.message : '') + ')' };
+}
+
+var VIEWS = ['vHome', 'vScan', 'vArea', 'vForm', 'vEnergy', 'vDone', 'vMgr'];
+function view(id) {
+  VIEWS.forEach(function (v) { if (v === id) show(v); else hide(v); });
+  if (id === 'vHome') hide('hdrHome'); else show('hdrHome');
+  window.scrollTo(0, 0);
+}
+
+// ---------------------------------------------------------------- boot
+async function boot() {
+  var j = await api('bootstrap');
+  if (!j.ok) { $('bootErr').textContent = j.error || 'Could not load.'; show('bootErr'); return; }
+  S.boot = j;
+  var sp = $('selPark');
+  sp.innerHTML = j.parks.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+  var lp = lsGet('mxpc_park');
+  if (lp && j.parks.some(function (p) { return p.id === lp; })) sp.value = lp;
+  onPark();
+  var sess = ssGet('mxpc_session');
+  if (sess) { try { S.mgr = JSON.parse(sess); } catch (e) { S.mgr = null; } }
+  view('vHome');
+}
+function onPark() {
+  var park = $('selPark').value;
+  var list = S.boot.staff.filter(function (s) { return s.park === park || s.park === 'ALL'; });
+  $('selStaff').innerHTML = '<option value="">Choose your name</option>' + list.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+  var ls = lsGet('mxpc_staff');
+  if (ls && list.some(function (s) { return s.id === ls; })) $('selStaff').value = ls;
+  saveLocal();
+}
+function saveLocal() { lsSet('mxpc_park', $('selPark').value); lsSet('mxpc_staff', $('selStaff').value); }
+function staffName(id) { var s = (S.boot.staff || []).filter(function (x) { return x.id === id; })[0]; return s ? s.name : ''; }
+function goHome() { stopScan(); stopGps(); S.scan = null; view('vHome'); }
+
+// ---------------------------------------------------------------- location
+function startGps() {
+  if (!navigator.geolocation) return;
+  if (S.watchId !== null) return;
+  try {
+    S.watchId = navigator.geolocation.watchPosition(function (p) {
+      S.pos = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() };
+    }, function () {}, { enableHighAccuracy: true, maximumAge: 30000, timeout: 20000 });
+  } catch (e) {}
+}
+function stopGps() { if (S.watchId !== null && navigator.geolocation) { try { navigator.geolocation.clearWatch(S.watchId); } catch (e) {} } S.watchId = null; }
+
+// ---------------------------------------------------------------- scanning
+async function startScan() {
+  if (!$('selStaff').value) { alert('Choose your name first.'); view('vHome'); return; }
+  saveLocal();
+  S.pos = null;
+  startGps();
+  view('vScan');
+  $('scanMsg').textContent = 'Starting camera';
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('scanMsg').textContent = 'This phone does not allow camera access in the browser. Use Chrome or Safari.'; return; }
+  try {
+    S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    var v = $('scanVideo');
+    v.srcObject = S.stream;
+    await v.play();
+    S.scanning = true;
+    $('scanMsg').textContent = 'Hold the code inside the orange frame';
+    requestAnimationFrame(scanTick);
+  } catch (e) {
+    $('scanMsg').textContent = 'Camera blocked. Allow camera access for this page in your browser settings, then try again.';
+  }
+}
+function stopScan() {
+  S.scanning = false;
+  if (S.stream) { S.stream.getTracks().forEach(function (t) { t.stop(); }); S.stream = null; }
+}
+function scanTick() {
+  if (!S.scanning) return;
+  var v = $('scanVideo');
+  if (v.readyState === v.HAVE_ENOUGH_DATA) {
+    var c = $('scanCanvas');
+    var w = v.videoWidth, h = v.videoHeight;
+    var scale = Math.min(1, 720 / Math.max(w, h));
+    c.width = Math.round(w * scale); c.height = Math.round(h * scale);
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(v, 0, 0, c.width, c.height);
+    var img = ctx.getImageData(0, 0, c.width, c.height);
+    var code = window.jsQR ? jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' }) : null;
+    if (code && code.data) {
+      if (code.data.indexOf('MXPC|') === 0) { stopScan(); onCode(code.data); return; }
+      $('scanMsg').textContent = 'That is not a Maniax Park Checks code';
+    }
+  }
+  requestAnimationFrame(scanTick);
+}
+async function onCode(code) {
+  $('scanMsg').textContent = 'Checking code';
+  var j = await api('scan', { code: code });
+  if (!j.ok) { $('scanMsg').textContent = j.error; setTimeout(function () { if ($('vScan').classList.contains('hide') === false) startScan(); }, 2500); return; }
+  S.scan = j;
+  S.answers = {};
+  S.energy = {};
+  var cp = j.checkpoint;
+  if (cp.type === 'AREA') {
+    $('areaTitle').textContent = cp.name + ', ' + cp.parkName;
+    $('areaSub').textContent = 'Pick the checklist you are doing now. Opening hours today ' + j.hours + '.';
+    $('areaList').innerHTML = j.checklists.map(function (c, i) {
+      return '<div class="cl" onclick="openChecklist(' + i + ')"><div><b>' + esc(c.name) + '</b><div class="muted">' + esc(c.window ? 'On time ' + c.window : '') + '</div></div><span class="chip s-' + esc(c.status) + '">' + esc(statusText(c.status)) + '</span></div>';
+    }).join('');
+    view('vArea');
+  } else {
+    openEnergy();
+  }
+}
+function statusText(s) {
+  return { DONE: 'Done', LATE: 'Done late', MISSED: 'Missed', OVERDUE: 'Overdue', OPEN: 'Due now', UPCOMING: 'Later' }[s] || s;
+}
+
+// ---------------------------------------------------------------- checklist form
+function openChecklist(i) {
+  var c = S.scan.checklists[i];
+  S.cl = c;
+  S.answers = {};
+  $('formTitle').textContent = c.name;
+  $('formSub').textContent = S.scan.checkpoint.name + ', ' + S.scan.checkpoint.parkName + '. Answer every item. A NO needs a photo and a comment.';
+  var html = '', lastSec = null;
+  c.items.forEach(function (it) {
+    if (it.section !== lastSec) { html += '<div class="sec">' + esc(it.section) + '</div>'; lastSec = it.section; }
+    html += '<div class="item" id="it_' + it.no + '"><p><i>' + it.no + '</i>' + esc(it.prompt) + '</p>' + inputFor(it) + '<div class="failbox hide" id="fb_' + it.no + '">' +
+      '<button class="photoBtn" onclick="pickPhoto(\'' + it.no + '\')">Take photo</button><img id="th_' + it.no + '" class="thumb hide" alt="">' +
+      '<label>Comment</label><textarea oninput="setC(\'' + it.no + '\',this.value)" placeholder="What is wrong and what you did"></textarea></div></div>';
+  });
+  $('formItems').innerHTML = html;
+  updateProg();
+  view('vForm');
+}
+function inputFor(it) {
+  if (it.type === 'YESNO' || it.type === 'YESNONA') {
+    return '<div class="yn" id="yn_' + it.no + '"><button class="y" onclick="setA(\'' + it.no + '\',\'YES\',this)">YES</button><button class="n" onclick="setA(\'' + it.no + '\',\'NO\',this)">NO</button>' +
+      (it.type === 'YESNONA' ? '<button class="na" onclick="setA(\'' + it.no + '\',\'N/A\',this)">N/A</button>' : '') + '</div>';
+  }
+  if (it.type === 'NUMBER' || it.type === 'NUMBERNA') {
+    return '<input type="number" inputmode="decimal" step="any" placeholder="Amount" oninput="setV(\'' + it.no + '\',this.value)">' +
+      (it.type === 'NUMBERNA' ? '<div class="yn" style="margin-top:8px"><button class="na" onclick="setNA(\'' + it.no + '\',this)">Not in use (N/A)</button></div>' : '');
+  }
+  return '<textarea placeholder="Type here" oninput="setV(\'' + it.no + '\',this.value)"></textarea>';
+}
+function ans(no) { if (!S.answers[no]) S.answers[no] = {}; return S.answers[no]; }
+function setA(no, v, btn) {
+  ans(no).v = v;
+  Array.prototype.forEach.call($('yn_' + no).querySelectorAll('button'), function (b) { b.classList.remove('on'); });
+  btn.classList.add('on');
+  var box = $('fb_' + no), item = $('it_' + no);
+  if (v === 'NO') { box.classList.remove('hide'); item.classList.add('fail'); item.classList.remove('done'); }
+  else { box.classList.add('hide'); item.classList.remove('fail'); item.classList.add('done'); }
+  updateProg();
+}
+function setV(no, v) {
+  ans(no).v = v;
+  var item = $('it_' + no);
+  var nb = item.querySelector('.yn button.na'); if (nb) nb.classList.remove('on');
+  if (String(v).trim()) item.classList.add('done'); else item.classList.remove('done');
+  updateProg();
+}
+function setNA(no, btn) {
+  var on = !btn.classList.contains('on');
+  btn.classList.toggle('on', on);
+  var inp = $('it_' + no).querySelector('input');
+  if (on) { inp.value = ''; ans(no).v = 'N/A'; $('it_' + no).classList.add('done'); } else { ans(no).v = ''; $('it_' + no).classList.remove('done'); }
+  updateProg();
+}
+function setC(no, v) { ans(no).c = v; updateProg(); }
+function formProblems() {
+  var missing = 0, needPhoto = 0;
+  S.cl.items.forEach(function (it) {
+    var a = S.answers[it.no] || {};
+    if (it.type !== 'TEXT' && !String(a.v || '').trim()) missing++;
+    if (a.v === 'NO' && (!a.photo || !String(a.c || '').trim())) needPhoto++;
+  });
+  return { missing: missing, needPhoto: needPhoto };
+}
+function updateProg() {
+  var p = formProblems();
+  var total = S.cl.items.length;
+  $('formProg').textContent = (total - p.missing) + ' of ' + total + ' answered' + (p.needPhoto ? '. ' + p.needPhoto + ' NO answer(s) still need a photo and comment' : '');
+}
+
+// ---------------------------------------------------------------- photos
+function pickPhoto(target) {
+  S.photoTarget = target;
+  var inp = $('photoInput');
+  inp.value = '';
+  inp.click();
+}
+$('photoInput').addEventListener('change', function () {
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var reader = new FileReader();
+  reader.onload = function () {
+    var img = new Image();
+    img.onload = function () {
+      var max = 1280, w = img.width, h = img.height, sc = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * sc); c.height = Math.round(h * sc);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      var data = c.toDataURL('image/jpeg', 0.7);
+      if (S.photoTarget === 'energy') { S.energy.photo = data; $('enThumb').src = data; show('enThumb'); }
+      else { ans(S.photoTarget).photo = data; var th = $('th_' + S.photoTarget); th.src = data; th.classList.remove('hide'); updateProg(); }
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(f);
+});
+
+// ---------------------------------------------------------------- energy form
+function seg(key, opts) {
+  return '<div class="yn" id="seg_' + key + '">' + opts.map(function (o) {
+    return '<button class="' + o[2] + '" onclick="setE(\'' + key + '\',\'' + o[0] + '\',this)">' + esc(o[1]) + '</button>';
+  }).join('') + '</div>';
+}
+function openEnergy() {
+  var j = S.scan, cp = j.checkpoint, b = '';
+  $('enTitle').textContent = cp.name + ', ' + cp.parkName;
+  var typeName = { AC: 'AC unit', ZONE: 'Hall zone temperature', FRIDGE: 'Fridge temperature', FREEZER: 'Freezer temperature', EXIT: 'Closing energy check' }[cp.type];
+  $('enSub').textContent = typeName + '. Opening hours today ' + j.hours + '.';
+  if (cp.type === 'AC') {
+    b += '<label>Is this AC unit on or off?</label>' + seg('acState', [['ON', 'ON', 'y'], ['OFF', 'OFF', 'na']]);
+    b += '<div id="spBox" class="hide"><label for="enSet">Setpoint on the controller (C)</label><input id="enSet" type="number" inputmode="decimal" step="0.5" oninput="S.energy.setpoint=this.value;evalEnergy()"></div>';
+    b += '<label>Are customers in the area this unit serves right now?</label>' + seg('customers', [['YES', 'YES', 'y'], ['NO', 'NO', 'na']]);
+    b += '<div id="rsBox" class="hide"><label for="enReason">Why is it off?</label><select id="enReason" onchange="S.energy.reason=this.value;evalEnergy()">' +
+      '<option value="">Choose a reason</option><option>No customers in this area</option><option>Area already cool</option><option>Fault</option><option>Under maintenance</option><option>Other (comment)</option></select></div>';
+    if (j.season === 'SUMMER') b += '<p class="muted" style="margin-top:10px">Summer mode: pre-cooling is allowed.</p>';
+  } else if (cp.type === 'ZONE' || cp.type === 'FRIDGE' || cp.type === 'FREEZER') {
+    var hint = cp.type === 'FRIDGE' ? 'Must be ' + j.limits.fridge + ' C or colder' : (cp.type === 'FREEZER' ? 'Must be ' + j.limits.freezer + ' C or colder' : 'Read the thermometer in this zone');
+    b += '<label for="enTemp">Temperature (C)</label><input id="enTemp" type="number" inputmode="decimal" step="0.1" oninput="S.energy.temp=this.value;evalEnergy()"><p class="muted" style="margin-top:6px">' + esc(hint) + '. Use the minus sign for freezers.</p>';
+  } else if (cp.type === 'EXIT') {
+    b += '<label>All lights off?</label>' + seg('lights', [['YES', 'YES', 'y'], ['NO', 'NO', 'n']]);
+    b += '<label>All equipment off (TVs, music, machines, blowers)?</label>' + seg('equipment', [['YES', 'YES', 'y'], ['NO', 'NO', 'n']]);
+    b += '<label>All AC units off?</label>' + seg('acAll', [['YES', 'YES', 'y'], ['NO', 'NO', 'n']]);
+  }
+  $('enBody').innerHTML = b;
+  hide('enPhotoBox'); hide('enThumb'); $('enComment').value = '';
+  view('vEnergy');
+}
+function setE(key, v, btn) {
+  S.energy[key] = v;
+  Array.prototype.forEach.call($('seg_' + key).querySelectorAll('button'), function (x) { x.classList.remove('on'); });
+  btn.classList.add('on');
+  evalEnergy();
+}
+function energyIssues() {
+  var j = S.scan, cp = j.checkpoint, e = S.energy, out = [];
+  var winter = j.season !== 'SUMMER';
+  if (cp.type === 'AC') {
+    if (e.acState === 'ON' && winter && e.setpoint !== undefined && e.setpoint !== '' && parseFloat(e.setpoint) < j.limits.setpoint) out.push('setpoint');
+    if (e.acState === 'ON' && winter && e.customers === 'NO') out.push('nocust');
+    if (e.acState === 'OFF' && e.customers === 'YES') out.push('offcust');
+  } else if (cp.type === 'FRIDGE' && e.temp !== undefined && e.temp !== '' && parseFloat(e.temp) > j.limits.fridge) out.push('temp');
+  else if (cp.type === 'FREEZER' && e.temp !== undefined && e.temp !== '' && parseFloat(e.temp) > j.limits.freezer) out.push('temp');
+  else if (cp.type === 'EXIT' && (e.lights === 'NO' || e.equipment === 'NO' || e.acAll === 'NO')) out.push('exit');
+  return out;
+}
+function evalEnergy() {
+  var cp = S.scan.checkpoint;
+  if (cp.type === 'AC') {
+    if (S.energy.acState === 'ON') show('spBox'); else hide('spBox');
+    if (S.energy.acState === 'OFF' && S.scan.open) show('rsBox'); else hide('rsBox');
+  }
+  if (energyIssues().length) show('enPhotoBox'); else hide('enPhotoBox');
+}
+function energyMissing() {
+  var cp = S.scan.checkpoint, e = S.energy;
+  if (cp.type === 'AC') {
+    if (!e.acState) return 'Answer whether the AC is on or off.';
+    if (e.acState === 'ON' && (e.setpoint === undefined || e.setpoint === '')) return 'Enter the setpoint.';
+    if (!e.customers) return 'Answer whether customers are in.';
+    if (e.acState === 'OFF' && S.scan.open && !e.reason) return 'Choose why the AC is off.';
+  } else if (cp.type === 'EXIT') {
+    if (!e.lights || !e.equipment || !e.acAll) return 'Answer all three questions.';
+  } else if (e.temp === undefined || e.temp === '') return 'Enter the temperature.';
+  if (energyIssues().length) {
+    if (!e.photo) return 'Take a photo of the problem.';
+    if (!$('enComment').value.trim()) return 'Add a comment on the problem.';
+  }
+  return '';
+}
+
+// ---------------------------------------------------------------- PIN pad
+function buildPad() {
+  var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'OK'];
+  $('pinPad').innerHTML = keys.map(function (k) { return '<button onclick="padKey(\'' + k + '\')">' + k + '</button>'; }).join('');
+}
+function drawDots() {
+  var h = '';
+  for (var i = 0; i < 6; i++) h += '<span class="' + (i < S.pin.length ? 'f' : '') + '"></span>';
+  $('pinDots').innerHTML = h;
+}
+function askPin(mode) {
+  if (mode === 'checklist') {
+    var p = formProblems();
+    if (p.missing) { alert(p.missing + ' item(s) still need an answer.'); return; }
+    if (p.needPhoto) { alert('Every NO answer needs a photo and a comment.'); return; }
+  }
+  if (mode === 'energy') {
+    var m = energyMissing();
+    if (m) { alert(m); return; }
+  }
+  S.pinMode = mode; S.pin = '';
+  hide('pinErr');
+  if (mode === 'login') {
+    $('pinTitle').textContent = 'Manager login';
+    $('pinSub').textContent = 'Choose your name and enter your PIN.';
+    $('pinStaff').innerHTML = '<option value="">Choose your name</option>' + S.boot.staff.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+    var ls = lsGet('mxpc_mgr'); if (ls) $('pinStaff').value = ls;
+    show('pinWho');
+  } else {
+    $('pinTitle').textContent = 'PIN for ' + staffName($('selStaff').value);
+    $('pinSub').textContent = 'Your PIN signs this check as yours.';
+    hide('pinWho');
+  }
+  drawDots();
+  show('pinModal');
+}
+function closePin() { hide('pinModal'); S.pin = ''; }
+function padKey(k) {
+  if (S.busy) return;
+  if (k === 'C') { S.pin = ''; drawDots(); return; }
+  if (k === 'OK') { pinDone(); return; }
+  if (S.pin.length < 6) { S.pin += k; drawDots(); }
+  if (S.pin.length === 6) pinDone();
+}
+async function pinDone() {
+  if (S.pin.length !== 6) return;
+  S.busy = true;
+  var err = null;
+  try {
+    if (S.pinMode === 'login') err = await doLogin();
+    else err = await doSubmit();
+  } finally { S.busy = false; }
+  if (err) { $('pinErr').textContent = err; show('pinErr'); S.pin = ''; drawDots(); }
+}
+async function doLogin() {
+  var sid = $('pinStaff').value;
+  if (!sid) return 'Choose your name.';
+  $('pinSub').textContent = 'Checking';
+  var j = await api('login', { staffId: sid, pin: S.pin });
+  $('pinSub').textContent = 'Choose your name and enter your PIN.';
+  if (!j.ok) return j.error;
+  lsSet('mxpc_mgr', sid);
+  S.mgr = { session: j.session, name: j.name, role: j.role, park: j.park };
+  ssSet('mxpc_session', JSON.stringify(S.mgr));
+  closePin();
+  S.mgrTab = 'dash';
+  renderMgr();
+  return null;
+}
+async function doSubmit() {
+  var j = S.scan;
+  var payload = { nonce: j.nonce, staffId: $('selStaff').value, pin: S.pin, device: navigator.userAgent };
+  if (S.pos) { payload.lat = S.pos.lat; payload.lng = S.pos.lng; payload.acc = S.pos.acc; }
+  if (S.pinMode === 'checklist') {
+    payload.checklistId = S.cl.id;
+    payload.answers = S.answers;
+  } else {
+    var e = Object.assign({}, S.energy);
+    e.comment = $('enComment').value.trim();
+    if (e.reason === 'Other (comment)' && e.comment) e.reason = 'Other: ' + e.comment;
+    payload.energy = e;
+  }
+  $('pinSub').textContent = 'Sending';
+  var r = await api('submit', payload);
+  if (!r.ok) { $('pinSub').textContent = 'Your PIN signs this check as yours.'; return r.error; }
+  closePin();
+  stopGps();
+  $('doneTitle').textContent = 'Submitted at ' + r.time;
+  $('doneSub').textContent = r.fails ? r.fails + ' problem(s) sent to your manager.' : 'All OK. Thank you.';
+  view('vDone');
+  return null;
+}
+
+// ---------------------------------------------------------------- manager area
+function openManager() {
+  if (!S.boot) return;
+  if (S.mgr) { renderMgr(); return; }
+  askPin('login');
+}
+function roleRank(r) { return { JUNIOR: 1, MANAGER: 2, OPSHOD: 3, CLEVEL: 4 }[r] || 0; }
+function renderMgr() {
+  view('vMgr');
+  var tabs = [['dash', 'Dashboard'], ['alerts', 'Alerts'], ['log', 'Log']];
+  if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['staff', 'Staff'], ['cps', 'Check points'], ['settings', 'Settings']]);
+  $('mgrTabs').innerHTML = tabs.map(function (t) { return '<button class="' + (S.mgrTab === t[0] ? 'on' : '') + '" onclick="mgrTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') +
+    '<button onclick="logout()">Log out ' + esc(S.mgr.name.split(' ')[0]) + '</button>';
+  ({ dash: renderDash, alerts: renderAlerts, log: renderLog, staff: renderStaff, cps: renderCps, settings: renderSettings })[S.mgrTab]();
+}
+function mgrTab(t) { S.mgrTab = t; renderMgr(); }
+function logout() { S.mgr = null; ssSet('mxpc_session', null); goHome(); }
+function mgrErr(j) {
+  if (!S.mgr) { $('mgrBody').innerHTML = '<div class="err">' + esc(j.error) + '</div>'; setTimeout(function () { askPin('login'); }, 600); return; }
+  $('mgrBody').innerHTML = '<div class="err">' + esc(j.error) + '</div>';
+}
+
+var dashTimer = null;
+async function renderDash() {
+  if (dashTimer) { clearTimeout(dashTimer); dashTimer = null; }
+  var day = S.dashDate || todayDubai();
+  $('mgrBody').innerHTML = '<div class="muted">Loading</div>';
+  var j = await api('dashboard', { session: S.mgr ? S.mgr.session : '', date: day });
+  if (!j.ok) { mgrErr(j); return; }
+  if (S.mgrTab !== 'dash') return;
+  var c = { DONE: 0, LATE: 0, MISSED: 0, OVERDUE: 0, OPEN: 0, UPCOMING: 0 }, fails = 0;
+  j.parks.forEach(function (p) { p.items.forEach(function (it) { c[it.status] = (c[it.status] || 0) + 1; fails += it.fails; }); });
+  var openAlerts = j.alerts.filter(function (a) { return a.status === 'Open'; }).length;
+  var h = '<div class="card"><div class="grid2"><div><label for="dDate">Date</label><input type="date" id="dDate" value="' + esc(j.date) + '" onchange="S.dashDate=this.value;renderDash()"></div>' +
+    '<div><label>Show</label><select onchange="S.dashOnlyProblems=this.value===\'p\';renderDash()"><option value="a"' + (S.dashOnlyProblems ? '' : ' selected') + '>All checks</option><option value="p"' + (S.dashOnlyProblems ? ' selected' : '') + '>Problems only</option></select></div></div>' +
+    '<p class="muted" style="margin-top:8px">' + (j.date === j.today ? 'Live at ' + esc(j.now) + ', refreshes every minute. ' : '') + 'Season mode ' + esc(j.season) + '.</p></div>';
+  h += '<div class="tiles">' +
+    '<div class="tile green"><b>' + c.DONE + '</b><small>On time</small></div>' +
+    '<div class="tile amber"><b>' + c.LATE + '</b><small>Late</small></div>' +
+    '<div class="tile red"><b>' + (c.MISSED + c.OVERDUE) + '</b><small>Missed or overdue</small></div>' +
+    '<div class="tile"><b>' + c.OPEN + '</b><small>Due now</small></div>' +
+    '<div class="tile red"><b>' + fails + '</b><small>Failed items</small></div>' +
+    '<div class="tile red"><b>' + openAlerts + '</b><small>Open alerts</small></div></div>';
+  h += '<div class="parks">' + j.parks.map(function (p) {
+    if (p.closed) return '<div class="card"><h2>' + esc(p.name) + '</h2><p class="muted">Closed on this day.</p></div>';
+    var items = p.items.filter(function (it) { return !S.dashOnlyProblems || ['MISSED', 'OVERDUE', 'LATE'].indexOf(it.status) > -1 || it.fails || it.flags; });
+    var pc = { DONE: 0, total: p.items.length };
+    p.items.forEach(function (it) { if (it.status === 'DONE') pc.DONE++; });
+    return '<div class="card"><h2>' + esc(p.name) + '</h2><p class="muted">Open ' + esc(p.open) + ' to ' + esc(p.close) + '. ' + pc.DONE + ' of ' + pc.total + ' on time.</p>' +
+      (items.length ? items.map(function (it) {
+        var info = it.by ? esc(it.by) + ' at ' + esc(it.at) : 'On time ' + esc(it.window) + ', late until ' + esc(it.lateTo);
+        return '<div class="prow ' + esc(it.status) + '"' + (it.subId ? ' onclick="showSub(\'' + esc(it.subId) + '\')" style="cursor:pointer"' : '') + '><span class="dot d-' + esc(it.status) + '"></span><div class="t"><b>' + esc(it.slot) + ': ' + esc(it.name) + '</b>' +
+          '<span class="muted">' + info + '</span>' + (it.fails ? ' <span class="flag">' + it.fails + ' failed</span>' : '') + (it.flags ? ' <span class="flag">Flagged</span>' : '') + '</div><span class="chip s-' + esc(it.status) + '">' + esc(statusText(it.status)) + '</span></div>';
+      }).join('') : '<p class="muted" style="margin-top:10px">' + (p.items.length ? 'No problems.' : 'No checks set up for this park yet.') + '</p>') + '</div>';
+  }).join('') + '</div>';
+  var al = j.alerts.filter(function (a) { return a.status === 'Open'; }).slice(0, 15);
+  h += '<div class="card"><h2>Open alerts</h2>' + (al.length ? al.map(alertHtml).join('') : '<p class="muted">None.</p>') + '</div>';
+  $('mgrBody').innerHTML = h;
+  if (j.date === j.today) dashTimer = setTimeout(function () { if (S.mgrTab === 'dash' && !$('vMgr').classList.contains('hide')) renderDash(); }, 60000);
+}
+function alertHtml(a) {
+  var typeName = { CHECK_FAIL: 'Check failed', MISSED: 'Missed check', AC_RULE: 'AC rule', TEMPERATURE: 'Temperature', CLOSING_ENERGY: 'Closing energy', FALSIFICATION: 'Flagged for review' }[a.type] || a.type;
+  return '<div class="al ' + esc(a.type) + '"><b>' + esc(typeName) + '</b> <span class="muted">' + esc(a.park) + ', ' + esc(a.time) + '</span><div style="margin-top:4px;font-size:14px">' + esc(a.detail) + '</div>' +
+    (a.status === 'Open' ? '<div style="margin-top:8px" id="ac_' + esc(a.id) + '"><textarea placeholder="What was done" id="an_' + esc(a.id) + '"></textarea><button class="btn b-navy" style="margin-top:6px;padding:10px" onclick="closeAlert(\'' + esc(a.id) + '\')">Close alert</button></div>' :
+      '<div class="muted" style="margin-top:6px">Closed by ' + esc(a.closedBy) + ' at ' + esc(a.closedAt) + ': ' + esc(a.note) + '</div>') +
+    (a.subId ? '<button class="link" onclick="showSub(\'' + esc(a.subId) + '\')">View the check</button>' : '') + '</div>';
+}
+async function closeAlert(id) {
+  var note = $('an_' + id).value.trim();
+  if (!note) { alert('Add a note on what was done.'); return; }
+  var j = await api('alertClose', { session: S.mgr.session, alertId: id, note: note });
+  if (!j.ok) { alert(j.error); return; }
+  $('ac_' + id).innerHTML = '<div class="okmsg">Closed</div>';
+}
+async function renderAlerts() {
+  $('mgrBody').innerHTML = '<div class="muted">Loading</div>';
+  var j = await api('alerts', { session: S.mgr ? S.mgr.session : '', all: !!S.alertsAll });
+  if (!j.ok) { mgrErr(j); return; }
+  $('mgrBody').innerHTML = '<div class="card"><label>Show</label><select onchange="S.alertsAll=this.value===\'all\';renderAlerts()"><option value="open"' + (S.alertsAll ? '' : ' selected') + '>Open alerts</option><option value="all"' + (S.alertsAll ? ' selected' : '') + '>All alerts</option></select></div>' +
+    (j.rows.length ? j.rows.map(alertHtml).join('') : '<div class="card muted">No alerts.</div>');
+}
+async function renderLog() {
+  var day = S.logDate || todayDubai();
+  $('mgrBody').innerHTML = '<div class="muted">Loading</div>';
+  var j = await api('log', { session: S.mgr ? S.mgr.session : '', date: day });
+  if (!j.ok) { mgrErr(j); return; }
+  var h = '<div class="card"><label for="lDate">Date</label><input type="date" id="lDate" value="' + esc(day) + '" onchange="S.logDate=this.value;renderLog()"></div>';
+  h += '<div class="card"><h2>Who did what (' + j.rows.length + ')</h2><div class="scroll"><table class="tbl"><tr><th>Time</th><th>Park</th><th>Check</th><th>Staff</th><th>Took</th><th>Fails</th><th>Distance</th><th>Flags</th></tr>' +
+    j.rows.map(function (r) {
+      return '<tr class="click" onclick="showSub(\'' + esc(r.id) + '\')"><td>' + esc(r.time) + '</td><td>' + esc(r.park) + '</td><td>' + esc(r.what) + '<div class="muted">' + esc(r.point) + '</div></td><td>' + esc(r.staff) + '</td><td>' + esc(fmtDur(r.duration)) + '</td><td>' + (r.fails !== '0' ? '<span class="flag">' + esc(r.fails) + '</span>' : '0') + '</td><td>' + esc(r.distance ? r.distance + ' m' : '') + '</td><td class="flag">' + esc(r.flags) + '</td></tr>';
+    }).join('') + '</table></div></div>';
+  if (j.audit && j.audit.length) {
+    h += '<div class="card"><h2>System log</h2><div class="scroll"><table class="tbl"><tr><th>Time</th><th>Who</th><th>Action</th><th>Detail</th></tr>' +
+      j.audit.map(function (a) { return '<tr><td>' + esc(a.time) + '</td><td>' + esc(a.who) + '</td><td>' + esc(a.action) + '</td><td>' + esc(a.detail) + '</td></tr>'; }).join('') + '</table></div></div>';
+  }
+  $('mgrBody').innerHTML = h;
+}
+function fmtDur(s) { s = parseInt(s, 10); if (isNaN(s)) return ''; if (s < 60) return s + ' s'; return Math.floor(s / 60) + ' min ' + (s % 60) + ' s'; }
+async function showSub(id) {
+  $('infoBody').innerHTML = '<p class="muted">Loading</p>';
+  show('infoModal');
+  var j = await api('subDetail', { session: S.mgr.session, subId: id });
+  if (!j.ok) { $('infoBody').innerHTML = '<div class="err">' + esc(j.error) + '</div>'; return; }
+  var s = j.sub;
+  var h = '<h2>' + esc(s.what) + '</h2><p class="muted">' + esc(s.point) + ', ' + esc(s.park) + '. By ' + esc(s.staff) + '. Scanned ' + esc(String(s.scan).substring(11)) + ', submitted ' + esc(String(s.time).substring(11)) + ' (' + esc(fmtDur(s.duration)) + ').' +
+    (s.distance ? ' ' + esc(s.distance) + ' m from the park centre.' : '') + '</p>' + (s.flags ? '<div class="err">' + esc(s.flags) + '</div>' : '');
+  if (j.answers.length) {
+    h += '<table class="tbl" style="margin-top:10px">' + j.answers.map(function (a) {
+      return '<tr><td>' + esc(a.no) + '</td><td>' + esc(a.prompt) + (a.comment ? '<div class="muted">' + esc(a.comment) + '</div>' : '') + (a.photo ? '<div><a href="' + esc(a.photo) + '" target="_blank">Photo</a></div>' : '') + '</td><td' + (a.result === 'FAIL' ? ' class="flag"' : '') + '>' + esc(a.answer) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  if (j.energy) {
+    var e = j.energy;
+    var rows = [['Type', e.Type], ['AC', e['AC State']], ['Setpoint C', e['Setpoint C']], ['Customers in', e['Customers In']], ['Reason off', e['Off Reason']], ['Temperature C', e['Temperature C']],
+      ['Lights off', e['Lights Off']], ['Equipment off', e['Equipment Off']], ['AC all off', e['AC All Off']], ['Result', e.Result], ['Alert', e.Alert], ['Comment', e.Comment]].filter(function (r) { return r[1]; });
+    h += '<table class="tbl" style="margin-top:10px">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' +
+      (e['Photo URL'] ? '<p><a href="' + esc(e['Photo URL']) + '" target="_blank">Photo</a></p>' : '');
+  }
+  $('infoBody').innerHTML = h;
+}
+
+// ---------------------------------------------------------------- staff
+var ROLE_NAMES = { JUNIOR: 'Junior (checks only)', MANAGER: 'Park manager', OPSHOD: 'Ops HOD', CLEVEL: 'C-level' };
+async function renderStaff() {
+  $('mgrBody').innerHTML = '<div class="muted">Loading</div>';
+  var j = await api('staffList', { session: S.mgr ? S.mgr.session : '' });
+  if (!j.ok) { mgrErr(j); return; }
+  S.staffData = j;
+  var parkOpts = '<option value="ALL">All parks</option>' + j.parks.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+  var roleOpts = Object.keys(ROLE_NAMES).filter(function (r) { return r !== 'CLEVEL' || S.mgr.role === 'CLEVEL'; }).map(function (r) { return '<option value="' + r + '">' + ROLE_NAMES[r] + '</option>'; }).join('');
+  var h = '<div class="card"><h2 id="stfHead">Add staff member</h2><input type="hidden" id="stfId"><label for="stfName">Name</label><input id="stfName">' +
+    '<div class="grid2"><div><label for="stfPark">Park</label><select id="stfPark">' + parkOpts + '</select></div><div><label for="stfRole">Role</label><select id="stfRole">' + roleOpts + '</select></div></div>' +
+    '<div id="stfEditOnly" class="hide"><label for="stfActive">Active</label><select id="stfActive"><option>Yes</option><option>No</option></select>' +
+    '<label style="text-transform:none;font-size:14px;color:var(--ink)"><input type="checkbox" id="stfReset" style="width:auto"> Issue a new PIN</label></div>' +
+    '<button class="btn b-orange" onclick="saveStaff()">Save</button><button class="link" onclick="renderStaff()">Clear</button></div>';
+  h += '<div class="card"><h2>Staff (' + j.rows.length + ')</h2><div class="scroll"><table class="tbl"><tr><th>Name</th><th>Park</th><th>Role</th><th>Active</th><th>Last check</th><th></th></tr>' +
+    j.rows.map(function (r) { return '<tr><td>' + esc(r.name) + '<div class="muted">' + esc(r.id) + '</div></td><td>' + esc(r.park) + '</td><td>' + esc(ROLE_NAMES[r.role] || r.role) + '</td><td>' + esc(r.active) + '</td><td>' + esc(r.lastUsed) + '</td><td><button class="link" style="margin:0" onclick="editStaff(\'' + esc(r.id) + '\')">Edit</button></td></tr>'; }).join('') +
+    '</table></div></div>';
+  $('mgrBody').innerHTML = h;
+}
+function editStaff(id) {
+  var r = S.staffData.rows.filter(function (x) { return x.id === id; })[0];
+  $('stfHead').textContent = 'Edit ' + r.name;
+  $('stfId').value = r.id; $('stfName').value = r.name; $('stfPark').value = r.park; $('stfRole').value = r.role; $('stfActive').value = r.active || 'Yes';
+  $('stfReset').checked = false;
+  show('stfEditOnly');
+  window.scrollTo(0, 0);
+}
+async function saveStaff() {
+  var st = { id: $('stfId').value, name: $('stfName').value.trim(), park: $('stfPark').value, role: $('stfRole').value, active: $('stfActive').value, resetPin: $('stfReset').checked };
+  var j = await api('staffSave', { session: S.mgr.session, staff: st });
+  if (!j.ok) { alert(j.error); return; }
+  if (j.pin) {
+    $('infoBody').innerHTML = '<h2>PIN for ' + esc(st.name) + '</h2><p style="font-size:40px;font-weight:800;letter-spacing:6px;color:var(--navy);text-align:center;margin:16px 0">' + esc(j.pin) + '</p><p class="muted">Shown once only. Give it to ' + esc(st.name) + ' in person. It is not stored anywhere readable.</p>';
+    show('infoModal');
+  }
+  var b = await api('bootstrap');
+  if (b && b.ok) { S.boot = b; onPark(); }
+  renderStaff();
+}
+
+// ---------------------------------------------------------------- check points
+var CP_TYPES = { AREA: 'Area checklist', AC: 'AC controller', ZONE: 'Hall zone temperature', FRIDGE: 'Fridge', FREEZER: 'Freezer', EXIT: 'Closing exit check' };
+async function renderCps() {
+  $('mgrBody').innerHTML = '<div class="muted">Loading</div>';
+  var j = await api('cpList', { session: S.mgr ? S.mgr.session : '' });
+  if (!j.ok) { mgrErr(j); return; }
+  S.cpData = j;
+  var parkOpts = j.parks.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+  var typeOpts = Object.keys(CP_TYPES).map(function (t) { return '<option value="' + t + '">' + CP_TYPES[t] + '</option>'; }).join('');
+  var h = '<div class="card"><h2 id="cpHead">Add check point</h2><input type="hidden" id="cpId">' +
+    '<div class="grid2"><div><label for="cpPark">Park</label><select id="cpPark">' + parkOpts + '</select></div><div><label for="cpType">Type</label><select id="cpType" onchange="cpTypeChange()">' + typeOpts + '</select></div></div>' +
+    '<label for="cpName">Name (as staff will see it, e.g. AC 3 Court left)</label><input id="cpName">' +
+    '<div id="cpLists"><label>Checklists done here</label>' + j.checklists.map(function (c) { return '<label style="text-transform:none;font-size:14px;color:var(--ink);font-weight:500"><input type="checkbox" class="cpl" value="' + esc(c.id) + '" style="width:auto"> ' + esc(c.name) + '</label>'; }).join('') + '</div>' +
+    '<div id="cpEditOnly" class="hide"><label for="cpActive">Active</label><select id="cpActive"><option>Yes</option><option>No</option></select></div>' +
+    '<button class="btn b-orange" onclick="saveCp()">Save</button><button class="link" onclick="renderCps()">Clear</button></div>';
+  j.parks.forEach(function (p) {
+    var rows = j.rows.filter(function (r) { return r.park === p.id; });
+    h += '<div class="card"><h2>' + esc(p.name) + ' (' + rows.length + ')</h2><button class="btn b-navy" onclick="printCodes(\'' + esc(p.id) + '\')">Print all active codes</button><div class="scroll" style="margin-top:10px"><table class="tbl"><tr><th>Name</th><th>Type</th><th>Active</th><th></th></tr>' +
+      rows.map(function (r) { return '<tr><td>' + esc(r.name) + '<div class="muted">' + esc(r.id) + (r.checklists ? ', ' + esc(r.checklists) : '') + '</div></td><td>' + esc(CP_TYPES[r.type] || r.type) + '</td><td>' + esc(r.active) + '</td><td style="white-space:nowrap"><button class="link" style="margin:0 8px 0 0" onclick="editCp(\'' + esc(r.id) + '\')">Edit</button><button class="link" style="margin:0 8px 0 0" onclick="printCodes(null,\'' + esc(r.id) + '\')">Print</button><button class="link" style="margin:0" onclick="reissueCp(\'' + esc(r.id) + '\')">New code</button></td></tr>'; }).join('') +
+      '</table></div></div>';
+  });
+  $('mgrBody').innerHTML = h;
+  cpTypeChange();
+}
+function cpTypeChange() { if ($('cpType').value === 'AREA') show('cpLists'); else hide('cpLists'); }
+function editCp(id) {
+  var r = S.cpData.rows.filter(function (x) { return x.id === id; })[0];
+  $('cpHead').textContent = 'Edit ' + r.name;
+  $('cpId').value = r.id; $('cpPark').value = r.park; $('cpType').value = r.type; $('cpName').value = r.name; $('cpActive').value = r.active || 'Yes';
+  var lists = String(r.checklists || '').split(',');
+  Array.prototype.forEach.call(document.querySelectorAll('.cpl'), function (b) { b.checked = lists.indexOf(b.value) > -1; });
+  show('cpEditOnly'); cpTypeChange();
+  window.scrollTo(0, 0);
+}
+async function saveCp() {
+  var lists = Array.prototype.filter.call(document.querySelectorAll('.cpl'), function (b) { return b.checked; }).map(function (b) { return b.value; }).join(',');
+  var cp = { id: $('cpId').value, park: $('cpPark').value, type: $('cpType').value, name: $('cpName').value.trim(), checklists: lists, active: $('cpActive').value };
+  var j = await api('cpSave', { session: S.mgr.session, cp: cp });
+  if (!j.ok) { alert(j.error); return; }
+  renderCps();
+}
+async function reissueCp(id) {
+  if (!confirm('Make a new code for ' + id + '? The printed code stops working at once and you must print and fit the new one.')) return;
+  var j = await api('cpReissue', { session: S.mgr.session, id: id });
+  if (!j.ok) { alert(j.error); return; }
+  await renderCps();
+  printCodes(null, id);
+}
+function printCodes(parkId, cpId) {
+  var rows = S.cpData.rows.filter(function (r) { return r.active !== 'No' && (cpId ? r.id === cpId : r.park === parkId); });
+  if (!rows.length) { alert('No active check points to print.'); return; }
+  var parks = {}; S.cpData.parks.forEach(function (p) { parks[p.id] = p.name; });
+  $('printArea').innerHTML = rows.map(function (r) {
+    var q = qrcode(0, 'M'); q.addData(r.qr); q.make();
+    return '<div class="qrcard"><div style="font-size:10px;font-weight:700;letter-spacing:1px;color:#8BC400">MANIAX PARK CHECKS</div><img src="' + q.createDataURL(8, 2) + '" alt=""><h4>' + esc(r.name) + '</h4><p>' + esc(parks[r.park] || r.park) + '. ' + esc(CP_TYPES[r.type] || r.type) + '. ' + esc(r.id) + '</p><p>Scan inside the Maniax Park Checks page only. Do not photograph or share this code.</p></div>';
+  }).join('');
+  setTimeout(function () { window.print(); }, 300);
+}
+
+// ---------------------------------------------------------------- settings
+async function renderSettings() {
+  $('mgrBody').innerHTML = '<div class="muted">Loading</div>';
+  var j = await api('settingsGet', { session: S.mgr ? S.mgr.session : '' });
+  if (!j.ok) { mgrErr(j); return; }
+  S.setData = j;
+  var s = j.settings;
+  var h = '<div class="card"><h2>Season mode</h2><p class="muted">Summer mode turns off the 24 C setpoint rule and the AC on with no customers rule so parks can pre-cool. AC off with customers in is always checked.</p>' +
+    '<div class="yn" style="margin-top:10px"><button class="' + (s.SEASON_MODE !== 'SUMMER' ? 'on y' : 'y') + '" onclick="saveSeason(\'WINTER\')">WINTER</button><button class="' + (s.SEASON_MODE === 'SUMMER' ? 'on na' : 'na') + '" onclick="saveSeason(\'SUMMER\')">SUMMER</button></div></div>';
+  var keys = ['AC_MIN_SETPOINT_WINTER', 'FRIDGE_MAX_C', 'FREEZER_MAX_C', 'STEPHEN_EMAIL', 'MARTIN_EMAIL', 'OPEN_EARLY_MIN', 'OPEN_DUE_MIN', 'OPEN_LATE_MIN', 'CLOSE_START_MIN', 'CLOSE_LATE_MIN',
+    'ROUND_FIRST', 'ROUND_EVERY_MIN', 'ROUND_WINDOW_MIN', 'ROUND_LATE_MIN', 'MIN_CHECKLIST_SEC', 'MIN_SEC_PER_ITEM', 'SUCCESSION_SEC', 'ENERGY_SUCCESSION_SEC', 'SCAN_MAX_AGE_MIN', 'SUMMARY_HOUR'];
+  h += '<div class="card"><h2>Rules</h2>' + keys.map(function (k) { return '<label for="set_' + k + '">' + esc(k.replace(/_/g, ' ').toLowerCase()) + '</label><input id="set_' + k + '" value="' + esc(s[k]) + '">'; }).join('') +
+    '<button class="btn b-orange" onclick="saveRules()">Save rules</button></div>';
+  j.parks.forEach(function (p, i) { h += parkForm(p, i); });
+  h += parkForm(null, j.parks.length);
+  $('mgrBody').innerHTML = h;
+}
+function parkForm(p, i) {
+  p = p || {};
+  var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  return '<div class="card"><h2>' + (p['Park ID'] ? esc(p['Park Name']) : 'Add a park') + '</h2>' +
+    '<div class="grid2"><div><label>Park ID</label><input id="pk' + i + '_id" value="' + esc(p['Park ID'] || '') + '"' + (p['Park ID'] ? ' readonly' : '') + '></div><div><label>Active</label><select id="pk' + i + '_act"><option' + (p.Active !== 'No' ? ' selected' : '') + '>Yes</option><option' + (p.Active === 'No' ? ' selected' : '') + '>No</option></select></div></div>' +
+    '<label>Park name</label><input id="pk' + i + '_name" value="' + esc(p['Park Name'] || '') + '">' +
+    '<label>Park manager email (gets check alerts)</label><input id="pk' + i + '_mail" value="' + esc(p['Manager Email'] || '') + '">' +
+    '<div class="grid2"><div><label>Latitude</label><input id="pk' + i + '_lat" value="' + esc(p.Lat || '') + '"></div><div><label>Longitude</label><input id="pk' + i + '_lng" value="' + esc(p.Lng || '') + '"></div></div>' +
+    '<label>Allowed distance from centre (m)</label><input id="pk' + i + '_rad" value="' + esc(p['Radius m'] || '150') + '">' +
+    '<button class="btn b-light" onclick="setHere(' + i + ')">Set location from this phone (stand in the middle of the park)</button>' +
+    '<label>Opening hours</label><div class="hours">' + days.map(function (d) { return '<span>' + d + '</span><input id="pk' + i + '_' + d + 'o" value="' + esc(p[d + ' Open'] || '') + '" placeholder="09:00"><input id="pk' + i + '_' + d + 'c" value="' + esc(p[d + ' Close'] || '') + '" placeholder="20:00">'; }).join('') + '</div>' +
+    '<button class="btn b-orange" onclick="savePark(' + i + ')">Save park</button></div>';
+}
+function setHere(i) {
+  if (!navigator.geolocation) { alert('This phone does not give a location.'); return; }
+  navigator.geolocation.getCurrentPosition(function (pos) {
+    $('pk' + i + '_lat').value = pos.coords.latitude.toFixed(6);
+    $('pk' + i + '_lng').value = pos.coords.longitude.toFixed(6);
+    alert('Location filled in (accuracy ' + Math.round(pos.coords.accuracy) + ' m). Tap Save park.');
+  }, function () { alert('Location blocked. Allow location for this page and try again.'); }, { enableHighAccuracy: true, timeout: 20000 });
+}
+async function savePark(i) {
+  var days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  var p = { 'Park ID': $('pk' + i + '_id').value.trim(), 'Park Name': $('pk' + i + '_name').value.trim(), Active: $('pk' + i + '_act').value, 'Manager Email': $('pk' + i + '_mail').value.trim(),
+    Lat: $('pk' + i + '_lat').value.trim(), Lng: $('pk' + i + '_lng').value.trim(), 'Radius m': $('pk' + i + '_rad').value.trim() };
+  days.forEach(function (d) { p[d + ' Open'] = $('pk' + i + '_' + d + 'o').value.trim(); p[d + ' Close'] = $('pk' + i + '_' + d + 'c').value.trim(); });
+  var j = await api('parkSave', { session: S.mgr.session, park: p });
+  if (!j.ok) { alert(j.error); return; }
+  alert('Saved.');
+  renderSettings();
+}
+async function saveSeason(m) {
+  var j = await api('settingsSave', { session: S.mgr.session, settings: { SEASON_MODE: m } });
+  if (!j.ok) { alert(j.error); return; }
+  renderSettings();
+}
+async function saveRules() {
+  var out = {};
+  Array.prototype.forEach.call(document.querySelectorAll('[id^="set_"]'), function (el) { out[el.id.substring(4)] = el.value; });
+  var j = await api('settingsSave', { session: S.mgr.session, settings: out });
+  if (!j.ok) { alert(j.error); return; }
+  alert('Saved ' + j.changed + ' change(s).');
+}
+
+buildPad();
+boot();
+</script>
+</body>
+</html>
