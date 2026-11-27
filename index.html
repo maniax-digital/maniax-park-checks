@@ -200,7 +200,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <input type="file" id="photoInput" accept="image/*" capture="environment" class="hide">
   <div id="printArea"></div>
 </main>
-<footer>Maniax Park Checks v1.0 . View Emirates Sports Club LLC</footer>
+<footer>Maniax Park Checks v1.1 . View Emirates Sports Club LLC</footer>
 
 <div id="pinModal" class="modal hide">
   <div class="sheet">
@@ -226,7 +226,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <script>
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbwjXowZpIGy1zPCLzOjbKcGTdsjojfHJu0czRfUX53lapHTCOmApnmSstRflvwylrI/exec';
-var VERSION = '1.0';
+var VERSION = '1.1';
 var S = { boot: null, scan: null, answers: {}, energy: {}, photoTarget: null, pos: null, watchId: null, stream: null, scanning: false, mgr: null, mgrTab: 'dash', dashDate: null, dashOnlyProblems: false, pinMode: null, pin: '', busy: false };
 
 // ---------------------------------------------------------------- utilities
@@ -865,7 +865,7 @@ async function renderSettings() {
   var h = '<div class="card"><h2>Season mode</h2><p class="muted">Summer mode turns off the 24 C setpoint rule and the AC on with no customers rule so parks can pre-cool. AC off with customers in is always checked.</p>' +
     '<div class="yn" style="margin-top:10px"><button class="' + (s.SEASON_MODE !== 'SUMMER' ? 'on y' : 'y') + '" onclick="saveSeason(\'WINTER\')">WINTER</button><button class="' + (s.SEASON_MODE === 'SUMMER' ? 'on na' : 'na') + '" onclick="saveSeason(\'SUMMER\')">SUMMER</button></div></div>';
   var keys = ['AC_MIN_SETPOINT_WINTER', 'FRIDGE_MAX_C', 'FREEZER_MAX_C', 'STEPHEN_EMAIL', 'MARTIN_EMAIL', 'OPEN_EARLY_MIN', 'OPEN_DUE_MIN', 'OPEN_LATE_MIN', 'CLOSE_START_MIN', 'CLOSE_LATE_MIN',
-    'ROUND_FIRST', 'ROUND_EVERY_MIN', 'ROUND_WINDOW_MIN', 'ROUND_LATE_MIN', 'MIN_CHECKLIST_SEC', 'MIN_SEC_PER_ITEM', 'SUCCESSION_SEC', 'ENERGY_SUCCESSION_SEC', 'SCAN_MAX_AGE_MIN', 'SUMMARY_HOUR'];
+    'ROUND_FIRST', 'ROUND_EVERY_MIN', 'ROUND_WINDOW_MIN', 'ROUND_LATE_MIN', 'MIN_CHECKLIST_SEC', 'MIN_SEC_PER_ITEM', 'SUCCESSION_SEC', 'ENERGY_SUCCESSION_SEC', 'SCAN_MAX_AGE_MIN', 'SUMMARY_HOUR', 'ALERTS_START'];
   h += '<div class="card"><h2>Rules</h2>' + keys.map(function (k) { return '<label for="set_' + k + '">' + esc(k.replace(/_/g, ' ').toLowerCase()) + '</label><input id="set_' + k + '" value="' + esc(s[k]) + '">'; }).join('') +
     '<button class="btn b-orange" onclick="saveRules()">Save rules</button></div>';
   j.parks.forEach(function (p, i) { h += parkForm(p, i); });
