@@ -101,6 +101,34 @@ textarea{min-height:70px}
 .qrcard h4{font-size:17px;color:var(--navy);margin:6px 0 2px}
 .qrcard p{font-size:11px;color:var(--muted)}
 #printArea{display:none}
+/* cctv */
+.cchead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.segs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:4px}
+.segs button{flex:0 0 auto;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:600 14px Poppins,Arial;color:var(--blue);cursor:pointer;min-height:44px}
+.segs button.on{background:var(--orange);border-color:var(--orange);color:#fff}
+.segs .cnt{display:inline-block;margin-left:6px;font-size:11px;opacity:.8}
+.allrow{display:flex;flex-wrap:wrap;gap:8px}.allrow button{border:0;border-radius:12px;padding:10px 12px;font:600 13px Poppins,Arial;cursor:pointer;min-height:44px}
+.ccgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.cccard{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.cct{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.cct b{font-size:16px;color:var(--navy)}
+.cct button.chip{border:0;cursor:pointer}
+.ccrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}.ccrow:last-of-type{border-bottom:0}
+.ccrow span{font-size:14px;font-weight:600}
+.yn.sm button{padding:10px 8px;font-size:13px;min-height:44px}
+.ccrow .yn{flex:0 0 190px}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.chips2 button{min-width:44px;min-height:40px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:6px 10px;font:600 14px Poppins,Arial;color:var(--ink);cursor:pointer}
+.chips2 button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chips2 button.low{color:var(--red)}.chips2 button.low.on{background:var(--red);border-color:var(--red);color:#fff}
+.ccfoot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.obs{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;box-shadow:0 1px 3px rgba(0,0,0,.06);border-left:6px solid #c5ccd3;cursor:pointer}
+.obs.sevHigh{border-left-color:var(--red)}.obs.sevMedium{border-left-color:var(--amber)}.obs.closed{opacity:.7}
+.obst{display:flex;justify-content:space-between;gap:8px;align-items:center}.obst b{color:var(--navy)}
+.obs p{margin:6px 0;font-size:14px;line-height:1.4}
+.obsm{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12px;color:var(--muted)}
+.obs.sevHigh .sevtag{color:var(--red);font-weight:700}.obs.sevMedium .sevtag{color:#b88600;font-weight:700}
+.obso{margin-top:8px;font-size:13px;background:#f4f6f8;border-radius:10px;padding:8px}
+@media(max-width:600px){.ccrow .yn{flex-basis:170px}}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;left:0;top:0;width:100%}header,footer{display:none}}
 </style>
@@ -200,7 +228,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <input type="file" id="photoInput" accept="image/*" capture="environment" class="hide">
   <div id="printArea"></div>
 </main>
-<footer>Maniax Park Checks v1.3 . View Emirates Sports Club LLC</footer>
+<footer>Maniax Park Checks v1.4 . View Emirates Sports Club LLC</footer>
 
 <div id="pinModal" class="modal hide">
   <div class="sheet">
@@ -226,7 +254,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <script>
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbxccSYsCZvOqLrqAsf3ncAKuG1kDAzvxm6imNSWZRgVrah2hlJViT8YoAdX4oPauVVbpA/exec';
-var VERSION = '1.3';
+var VERSION = '1.4';
 var S = { boot: null, scan: null, answers: {}, energy: {}, photoTarget: null, pos: null, watchId: null, stream: null, scanning: false, mgr: null, mgrTab: 'dash', dashDate: null, dashOnlyProblems: false, pinMode: null, pin: '', busy: false };
 
 // ---------------------------------------------------------------- utilities
@@ -461,7 +489,8 @@ $('photoInput').addEventListener('change', function () {
       c.width = Math.round(w * sc); c.height = Math.round(h * sc);
       c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
       var data = c.toDataURL('image/jpeg', 0.7);
-      if (S.photoTarget === 'energy') { S.energy.photo = data; $('enThumb').src = data; show('enThumb'); }
+      if (S.photoTarget === 'cctv') { CC.photo = data; $('obThumb').src = data; show('obThumb'); }
+      else if (S.photoTarget === 'energy') { S.energy.photo = data; $('enThumb').src = data; show('enThumb'); }
       else { ans(S.photoTarget).photo = data; var th = $('th_' + S.photoTarget); th.src = data; th.classList.remove('hide'); updateProg(); }
     };
     img.src = reader.result;
@@ -607,7 +636,7 @@ async function doLogin() {
   S.mgr = { session: j.session, name: j.name, role: j.role, park: j.park };
   ssSet('mxpc_session', JSON.stringify(S.mgr));
   closePin();
-  S.mgrTab = 'dash';
+  S.mgrTab = j.role === 'CCTV' ? 'cctv' : 'dash';
   renderMgr();
   return null;
 }
@@ -641,14 +670,17 @@ function openManager() {
   if (S.mgr) { renderMgr(); return; }
   askPin('login');
 }
-function roleRank(r) { return { JUNIOR: 1, MANAGER: 2, OPSHOD: 3, CLEVEL: 4 }[r] || 0; }
+function roleRank(r) { return { JUNIOR: 1, MANAGER: 2, CCTV: 2, OPSHOD: 3, CLEVEL: 4 }[r] || 0; }
 function renderMgr() {
   view('vMgr');
   var tabs = [['dash', 'Dashboard'], ['alerts', 'Alerts'], ['log', 'Log']];
+  if (S.mgr.role === 'CCTV') tabs = [['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['csum', 'CCTV summary'], ['dash', 'Park checks']];
+  else if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['csum', 'CCTV summary']]);
+  else tabs = tabs.concat([['obs', 'CCTV issues']]);
   if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['staff', 'Staff'], ['cps', 'Check points'], ['settings', 'Settings']]);
   $('mgrTabs').innerHTML = tabs.map(function (t) { return '<button class="' + (S.mgrTab === t[0] ? 'on' : '') + '" onclick="mgrTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') +
     '<button onclick="logout()">Log out ' + esc(S.mgr.name.split(' ')[0]) + '</button>';
-  ({ dash: renderDash, alerts: renderAlerts, log: renderLog, staff: renderStaff, cps: renderCps, settings: renderSettings })[S.mgrTab]();
+  ({ dash: renderDash, alerts: renderAlerts, log: renderLog, staff: renderStaff, cps: renderCps, settings: renderSettings, cctv: renderCctv, obs: renderObs, csum: renderCsum })[S.mgrTab]();
 }
 function mgrTab(t) { S.mgrTab = t; renderMgr(); }
 function logout() { S.mgr = null; ssSet('mxpc_session', null); goHome(); }
@@ -757,7 +789,7 @@ async function showSub(id) {
 }
 
 // ---------------------------------------------------------------- staff
-var ROLE_NAMES = { JUNIOR: 'Junior (checks only)', MANAGER: 'Park manager', OPSHOD: 'Ops HOD', CLEVEL: 'C-level' };
+var ROLE_NAMES = { JUNIOR: 'Junior (checks only)', MANAGER: 'Park manager', CCTV: 'CCTV monitor (all parks)', OPSHOD: 'Ops HOD', CLEVEL: 'C-level' };
 async function renderStaff() {
   $('mgrBody').innerHTML = '<div class="muted">Loading</div>';
   var j = await api('staffList', { session: S.mgr ? S.mgr.session : '' });
@@ -914,6 +946,218 @@ async function saveRules() {
   var j = await api('settingsSave', { session: S.mgr.session, settings: out });
   if (!j.ok) { alert(j.error); return; }
   alert('Saved ' + j.changed + ' change(s).');
+}
+
+
+// ---------------------------------------------------------------- CCTV monitoring (v1.4)
+var CC = { date: null, seg: 'daily', data: null, park: null, obsFilter: 'open', obsPark: '', obsData: null, editRef: null, photo: null };
+function ccTime(t) { var h = parseInt(t, 10); return (h % 12 || 12) + (h < 12 ? 'am' : 'pm'); }
+function ccSegs() { return [['daily', 'Daily checks']].concat((CC.data ? CC.data.rounds : []).map(function (t) { return ['AC ' + t, 'AC ' + ccTime(t)]; })); }
+function ccVal(park, item) { return (CC.data.data[park] || {})[item] || {}; }
+
+async function renderCctv() {
+  if (!CC.date) CC.date = todayDubai();
+  $('mgrBody').innerHTML = '<div class="card"><p class="muted">Loading CCTV rounds</p></div>';
+  var j = await api('cctvDay', { session: S.mgr.session, date: CC.date });
+  if (!j.ok) { mgrErr(j); return; }
+  CC.data = j;
+  drawCctv();
+}
+function drawCctv() {
+  var j = CC.data;
+  var h = '<div class="card"><div class="cchead"><div><h2>CCTV rounds</h2><p class="muted">Tap a button as you check each park. Everything saves straight away. ' +
+    'Problems become observations by themselves.</p></div>' +
+    '<input type="date" id="ccDate" value="' + esc(j.date) + '" max="' + esc(j.today) + '" onchange="CC.date=this.value;renderCctv()" style="max-width:170px"></div>' +
+    '<div class="segs">' + ccSegs().map(function (s) {
+      var done = ccSegDone(s[0]);
+      return '<button class="' + (CC.seg === s[0] ? 'on' : '') + '" onclick="CC.seg=\'' + s[0] + '\';drawCctv()">' + esc(s[1]) + '<span class="cnt">' + done + '/9</span></button>';
+    }).join('') + '</div></div>';
+  if (CC.seg === 'daily') {
+    h += '<div class="card"><h3 style="margin-top:0">Set all 9 parks at once</h3><div class="allrow">' + j.daily.map(function (d) {
+      return '<button class="b-light" onclick="ccAllDone(\'' + d[0] + '\')">' + esc(d[1]) + ': all done</button>';
+    }).join('') + '</div></div>';
+  }
+  h += '<div class="ccgrid">' + j.parks.map(function (p) { return ccCard(p); }).join('') + '</div>';
+  $('mgrBody').innerHTML = h;
+}
+function ccSegDone(seg) {
+  var n = 0;
+  CC.data.parks.forEach(function (p) {
+    if (seg === 'daily') { if (CC.data.daily.every(function (d) { return ccVal(p.id, d[0]).value; })) n++; }
+    else if (ccVal(p.id, seg).value) n++;
+  });
+  return n;
+}
+function ccCard(p) {
+  var h = '<div class="cccard" id="cc_' + p.id + '"><div class="cct"><b>' + esc(p.name) + '</b>' +
+    (p.open ? '<button class="chip s-MISSED" onclick="CC.obsPark=\'' + p.id + '\';CC.obsFilter=\'open\';mgrTab(\'obs\')">' + p.open + ' open</button>' : '<span class="chip s-DONE">No open issues</span>') + '</div>';
+  if (CC.seg === 'daily') {
+    h += CC.data.daily.map(function (d) {
+      var v = ccVal(p.id, d[0]).value || '';
+      return '<div class="ccrow"><span>' + esc(d[1]) + '</span><div class="yn sm">' +
+        '<button class="y' + (v === 'Done' ? ' on' : '') + '" onclick="ccSet(\'' + p.id + '\',\'' + d[0] + '\',\'' + (v === 'Done' ? '' : 'Done') + '\')">Done</button>' +
+        '<button class="n' + (v === 'Not done' ? ' on' : '') + '" onclick="ccSet(\'' + p.id + '\',\'' + d[0] + '\',\'' + (v === 'Not done' ? '' : 'Not done') + '\')">Not done</button></div></div>';
+    }).join('');
+  } else {
+    var it = CC.seg, v = ccVal(p.id, it), val = v.value || '';
+    h += '<div class="yn sm">' + [['Off', 'All off', 'na'], ['On', 'AC on', 'y'], ['No photo', 'No photo', 'n']].map(function (o) {
+      return '<button class="' + o[2] + (val === o[0] ? ' on' : '') + '" onclick="ccSet(\'' + p.id + '\',\'' + it + '\',\'' + (val === o[0] ? '' : o[0]) + '\')">' + o[1] + '</button>';
+    }).join('') + '</div>';
+    if (val === 'On') {
+      var units = v.units || '1', sp = v.setpoint || String(CC.data.minSetpoint);
+      h += '<label>Units on</label><div class="chips2">' + ['1', '2', '3', '4', '5', '6', 'All'].map(function (u) {
+        return '<button class="' + (units === u ? 'on' : '') + '" onclick="ccSet(\'' + p.id + '\',\'' + it + '\',\'On\',\'' + u + '\',\'' + esc(sp) + '\')">' + u + '</button>';
+      }).join('') + '</div><label>Lowest setpoint</label><div class="chips2">' + ['18', '19', '20', '21', '22', '23', '24', '25', '26'].map(function (t) {
+        var low = parseInt(t, 10) < CC.data.minSetpoint && CC.data.season !== 'SUMMER';
+        return '<button class="' + (sp === t ? 'on' : '') + (low ? ' low' : '') + '" onclick="ccSet(\'' + p.id + '\',\'' + it + '\',\'On\',\'' + esc(units) + '\',\'' + t + '\')">' + t + '</button>';
+      }).join('') + '</div>';
+    }
+  }
+  var st = '';
+  var any = (CC.seg === 'daily' ? CC.data.daily.map(function (d) { return ccVal(p.id, d[0]); }) : [ccVal(p.id, CC.seg)]).filter(function (x) { return x.at; });
+  if (any.length) st = 'Saved ' + esc(any[any.length - 1].at.substring(11, 16)) + ' by ' + esc(any[any.length - 1].by.split(' ')[0]);
+  h += '<div class="ccfoot"><span class="muted" id="ccs_' + p.id + '">' + st + '</span><button class="link" style="margin:0" onclick="obsNew(\'' + p.id + '\')">+ Observation</button></div></div>';
+  return h;
+}
+async function ccSet(park, item, value, units, setpoint) {
+  if (value === 'On' && !units) { units = ccVal(park, item).units || '1'; setpoint = ccVal(park, item).setpoint || String(CC.data.minSetpoint); }
+  if (!CC.data.data[park]) CC.data.data[park] = {};
+  var prev = CC.data.data[park][item];
+  CC.data.data[park][item] = { value: value, units: units || '', setpoint: setpoint || '', by: S.mgr.name, at: '' };
+  drawCctv();
+  var el = $('ccs_' + park); if (el) el.textContent = 'Saving';
+  var j = await api('cctvRoundSave', { session: S.mgr.session, date: CC.data.date, park: park, item: item, value: value, units: units || '', setpoint: setpoint || '' });
+  if (!j.ok) { CC.data.data[park][item] = prev; drawCctv(); alert(j.error); return; }
+  CC.data.data[park][item].at = CC.data.date + ' ' + j.saved;
+  if (j.obs) { var p = CC.data.parks.filter(function (x) { return x.id === park; })[0]; if (p && !prev) p.open++; }
+  drawCctv();
+  var e2 = $('ccs_' + park); if (e2) e2.textContent = j.obs ? 'Saved. Observation ' + j.obs + ' raised' : 'Saved ' + j.saved;
+}
+async function ccAllDone(item) {
+  var todo = CC.data.parks.filter(function (p) { return !ccVal(p.id, item).value; });
+  if (!todo.length) { alert('All parks already have a value for this check.'); return; }
+  if (!confirmBox('Mark ' + todo.length + ' park(s) as done for this check? Parks you already set are not changed.')) return;
+  for (var i = 0; i < todo.length; i++) await ccSet(todo[i].id, item, 'Done');
+}
+function confirmBox(t) { try { return window.confirm(t); } catch (e) { return true; } }
+
+// ---------------------------------------------------------------- observations
+async function renderObs() {
+  $('mgrBody').innerHTML = '<div class="card"><p class="muted">Loading observations</p></div>';
+  var j = await api('cctvObsList', { session: S.mgr.session, status: CC.obsFilter, park: CC.obsPark });
+  if (!j.ok) { mgrErr(j); return; }
+  CC.obsData = j;
+  var sevOrder = { High: 0, Medium: 1, Low: 2 };
+  var rows = j.rows;
+  var h = '<div class="card"><div class="cchead"><div><h2>Observations</h2><p class="muted">' +
+    (j.canLog ? 'Everything seen on CCTV or in the park photos, and what was done about it.' : 'Issues seen on CCTV at your park. Write what you did and close them.') + '</p></div>' +
+    (j.canLog ? '<button class="btn b-orange" style="width:auto;margin:0;padding:12px 18px" onclick="obsNew(\'\')">+ New observation</button>' : '') + '</div>' +
+    '<div class="segs">' + [['open', 'Open'], ['all', 'All']].map(function (f) { return '<button class="' + (CC.obsFilter === f[0] ? 'on' : '') + '" onclick="CC.obsFilter=\'' + f[0] + '\';renderObs()">' + f[1] + '</button>'; }).join('') +
+    (j.parks.length > 1 ? '<select onchange="CC.obsPark=this.value;renderObs()" style="max-width:220px;padding:9px"><option value="">All parks</option>' +
+      j.parks.map(function (p) { return '<option value="' + esc(p.id) + '"' + (CC.obsPark === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') + '</select>' : '') +
+    '</div></div>';
+  if (!rows.length) h += '<div class="card"><p class="muted">No ' + (CC.obsFilter === 'open' ? 'open ' : '') + 'observations.</p></div>';
+  h += rows.map(function (r) {
+    return '<div class="obs sev' + esc(r.severity) + (r.status === 'Closed' ? ' closed' : '') + '" onclick="obsEdit(\'' + esc(r.ref) + '\')">' +
+      '<div class="obst"><b>' + esc(r.parkName) + '</b><span class="chip ' + (r.status === 'Closed' ? 's-DONE' : r.status === 'In progress' ? 's-OPEN' : 's-MISSED') + '">' + esc(r.status) + '</span></div>' +
+      '<p>' + esc(r.observation) + '</p>' +
+      '<div class="obsm"><span>' + esc(r.ref) + '</span><span>' + esc(r.date) + (r.time ? ' ' + esc(r.time) : '') + '</span><span>' + esc(r.category) + '</span>' +
+      '<span class="sevtag">' + esc(r.severity) + '</span>' + (r.repeat === 'Yes' ? '<span class="flag">Repeat</span>' : '') +
+      (r.overdue ? '<span class="flag">Overdue</span>' : '') + (r.status !== 'Closed' && r.daysOpen !== '' ? '<span>' + r.daysOpen + ' day(s) open</span>' : '') + '</div>' +
+      (r.outcome ? '<div class="obso"><b>Outcome</b> ' + esc(r.outcome) + '</div>' : '') + '</div>';
+  }).join('');
+  $('mgrBody').innerHTML = h;
+}
+function obsOpts(list, cur) { return list.map(function (x) { return '<option' + (x === cur ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); }
+function chipPick(id, list, cur) {
+  return '<div class="chips2" id="' + id + '">' + list.map(function (x) { return '<button type="button" class="' + (x === cur ? 'on' : '') + '" onclick="chipSel(\'' + id + '\',this)">' + esc(x) + '</button>'; }).join('') + '</div>';
+}
+function chipSel(id, btn) { Array.prototype.forEach.call($(id).querySelectorAll('button'), function (b) { b.classList.remove('on'); }); btn.classList.add('on'); }
+function chipVal(id) { var b = $(id) && $(id).querySelector('button.on'); return b ? b.textContent : ''; }
+async function obsNew(park) {
+  if (!CC.obsData) { var j = await api('cctvObsList', { session: S.mgr.session, status: 'open' }); if (!j.ok) { alert(j.error); return; } CC.obsData = j; }
+  obsForm({ park: park || '', date: todayDubai(), time: '', category: '', severity: 'Low', status: 'Open' }, true);
+}
+function obsEdit(ref) {
+  var r = CC.obsData.rows.filter(function (x) { return x.ref === ref; })[0];
+  if (r) obsForm(r, false);
+}
+function obsForm(r, isNew) {
+  var j = CC.obsData, canLog = j.canLog;
+  CC.editRef = isNew ? null : r.ref; CC.photo = null;
+  var h = '<h2>' + (isNew ? 'New observation' : esc(r.ref) + ', ' + esc(r.parkName)) + '</h2>';
+  if (canLog) {
+    h += (isNew ? '<label>Park</label><select id="obPark"><option value="">Choose the park</option>' + j.parks.map(function (p) { return '<option value="' + esc(p.id) + '"' + (r.park === p.id ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('') +
+      '<option value="ALL"' + (r.park === 'ALL' ? ' selected' : '') + '>All parks</option></select>' : '') +
+      '<div class="grid2"><div><label>Date</label><input type="date" id="obDate" value="' + esc(r.date) + '"' + (isNew ? '' : ' disabled') + '></div><div><label>Time seen</label><input type="time" id="obTime" value="' + esc(r.time) + '"></div></div>' +
+      '<label>What kind of issue</label>' + chipPick('obCat', j.cats, r.category) +
+      '<label>What you saw</label><textarea id="obText" placeholder="For example: cashier on the phone for 10 minutes with guests waiting">' + esc(r.observation || '') + '</textarea>' +
+      '<label>Evidence</label><input id="obEv" value="' + esc(r.evidence || '') + '" placeholder="Camera and clip time, for example Cam 3 14:05 to 14:15">' +
+      '<button class="photoBtn" style="border-color:var(--blue);color:var(--blue)" onclick="pickPhoto(\'cctv\')">Add a photo or screenshot</button><img id="obThumb" class="thumb hide">' +
+      (r.photo ? '<p class="muted"><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">Open saved photo</a></p>' : '') +
+      '<label>How serious</label>' + chipPick('obSev', j.sevs, r.severity) +
+      '<div class="grid2"><div><label>Reported to</label><input id="obRep" value="' + esc(r.reportedTo || '') + '" placeholder="Park manager"></div><div><label>Fix by</label><input type="date" id="obDue" value="' + esc(r.due || '') + '"></div></div>' +
+      '<label>Action needed</label><input id="obAct" value="' + esc(r.action || '') + '" placeholder="What the park must do">';
+  } else {
+    h += '<p class="muted">' + esc(r.date) + ' ' + esc(r.time || '') + ' . ' + esc(r.category) + ' . ' + esc(r.severity) + '</p><p style="margin:8px 0">' + esc(r.observation) + '</p>' +
+      (r.action ? '<p class="muted"><b>Action needed:</b> ' + esc(r.action) + (r.due ? ' (by ' + esc(r.due) + ')' : '') + '</p>' : '') +
+      (r.photo ? '<p class="muted"><a href="' + esc(r.photo) + '" target="_blank" rel="noopener">Open photo</a></p>' : '');
+  }
+  h += '<label>Who is fixing it</label><input id="obOwn" value="' + esc(r.owner || '') + '" placeholder="Name">' +
+    '<label>Status</label>' + chipPick('obSt', j.statuses, r.status || 'Open') +
+    '<label>Outcome</label><textarea id="obOut" placeholder="What was done and the result. Needed to close.">' + esc(r.outcome || '') + '</textarea>' +
+    (!isNew && r.closed ? '<p class="muted">Closed ' + esc(r.closed) + ' by ' + esc(r.closedBy) + '</p>' : '') +
+    (!isNew && r.auto ? '<p class="muted">Raised automatically from the CCTV rounds log.</p>' : '') +
+    '<div id="obErr" class="err hide"></div><button class="btn b-orange" id="obSave" onclick="obsSave()">' + (isNew ? 'Save observation' : 'Save changes') + '</button>';
+  $('infoBody').innerHTML = h;
+  show('infoModal');
+}
+async function obsSave() {
+  var canLog = CC.obsData.canLog;
+  var o = { ref: CC.editRef || '', owner: $('obOwn').value.trim(), status: chipVal('obSt') || 'Open', outcome: $('obOut').value.trim() };
+  if (canLog) {
+    if (!CC.editRef) { o.park = $('obPark').value; o.date = $('obDate').value; }
+    o.time = $('obTime').value; o.category = chipVal('obCat'); o.observation = $('obText').value.trim(); o.evidence = $('obEv').value.trim();
+    o.severity = chipVal('obSev') || 'Low'; o.reportedTo = $('obRep').value.trim(); o.due = $('obDue').value; o.action = $('obAct').value.trim();
+    if (!CC.editRef && !o.park) return obErr('Choose the park.');
+    if (!o.category) return obErr('Pick what kind of issue it is.');
+    if (!o.observation) return obErr('Describe what you saw.');
+  }
+  if (o.status === 'Closed' && !o.outcome) return obErr('Write the outcome before closing.');
+  if (CC.photo) o.photo = CC.photo;
+  $('obSave').disabled = true; $('obSave').textContent = 'Saving';
+  var j = await api('cctvObsSave', { session: S.mgr.session, obs: o });
+  $('obSave').disabled = false; $('obSave').textContent = 'Save';
+  if (!j.ok) return obErr(j.error);
+  hide('infoModal');
+  if (S.mgrTab === 'obs') renderObs(); else if (S.mgrTab === 'cctv') renderCctv(); else if (S.mgrTab === 'csum') renderCsum();
+}
+function obErr(t) { $('obErr').textContent = t; show('obErr'); }
+
+// ---------------------------------------------------------------- CCTV summary
+async function renderCsum() {
+  $('mgrBody').innerHTML = '<div class="card"><p class="muted">Loading summary</p></div>';
+  var j = await api('cctvSummary', { session: S.mgr.session });
+  if (!j.ok) { mgrErr(j); return; }
+  var t = j.totals;
+  var h = '<div class="tiles">' +
+    '<div class="tile' + (t.open ? ' amber' : ' green') + '"><b>' + t.open + '</b><small>Open issues</small></div>' +
+    '<div class="tile' + (t.high ? ' red' : ' green') + '"><b>' + t.high + '</b><small>High severity open</small></div>' +
+    '<div class="tile' + (t.overdue ? ' red' : ' green') + '"><b>' + t.overdue + '</b><small>Past fix date</small></div>' +
+    '<div class="tile green"><b>' + t.closed7 + '</b><small>Closed last 7 days</small></div></div>';
+  h += '<div class="card"><h2>Parks</h2><p class="muted">Rounds logged today out of ' + j.roundsDue + ' due so far (' + j.roundsTotal + ' a day). Last 7 days for AC issues and missed daily checks.</p><div class="scroll"><table class="tbl"><tr><th>Park</th><th>Open</th><th>High</th><th>Overdue</th><th>Repeat</th><th>AC issues 7d</th><th>Missed checks 7d</th><th>Rounds today</th><th>Daily checks today</th></tr>' +
+    j.parks.filter(function (p) { return p.id !== 'ALL' || p.open; }).map(function (p) {
+      var low = p.id !== 'ALL' && p.roundsToday < j.roundsDue;
+      return '<tr class="click" onclick="CC.obsPark=\'' + p.id + '\';CC.obsFilter=\'open\';mgrTab(\'obs\')"><td><b>' + esc(p.name) + '</b></td>' +
+        '<td>' + p.open + '</td><td' + (p.high ? ' class="flag"' : '') + '>' + p.high + '</td><td' + (p.overdue ? ' class="flag"' : '') + '>' + p.overdue + '</td>' +
+        '<td' + (p.repeat ? ' class="flag"' : '') + '>' + p.repeat + '</td><td>' + p.acIssues7 + '</td><td' + (p.missed7 ? ' class="flag"' : '') + '>' + p.missed7 + '</td>' +
+        '<td' + (low ? ' class="flag"' : '') + '>' + (p.id === 'ALL' ? '' : p.roundsToday + '/' + j.roundsDue) + '</td><td>' + (p.id === 'ALL' ? '' : p.dailyToday + '/' + j.dailyTotal) + '</td></tr>';
+    }).join('') + '</table></div></div>';
+  h += '<div class="card"><h2>Needs attention first</h2>' + (j.worst.length ? j.worst.map(function (r) {
+    return '<div class="prow"><span class="dot ' + (r.severity === 'High' ? 'd-MISSED' : r.severity === 'Medium' ? 'd-LATE' : 'd-UPCOMING') + '"></span><div class="t"><b>' + esc(r.parkName) + ', ' + esc(r.category) + '</b>' + esc(r.observation) +
+      '<div class="muted">' + esc(r.ref) + ' . ' + esc(r.date) + ' . ' + r.daysOpen + ' day(s) open' + (r.repeat === 'Yes' ? ' . repeat' : '') + '</div></div></div>';
+  }).join('') : '<p class="muted">Nothing open.</p>') + '</div>';
+  $('mgrBody').innerHTML = h;
 }
 
 buildPad();
