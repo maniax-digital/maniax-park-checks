@@ -129,6 +129,24 @@ textarea{min-height:70px}
 .obs.sevHigh .sevtag{color:var(--red);font-weight:700}.obs.sevMedium .sevtag{color:#b88600;font-weight:700}
 .obso{margin-top:8px;font-size:13px;background:#f4f6f8;border-radius:10px;padding:8px}
 @media(max-width:600px){.ccrow .yn{flex-basis:170px}}
+/* cctv report */
+.crep{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(0,0,0,.06);max-width:760px}
+.crh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;border-radius:12px;padding:12px 14px}
+.crb{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--green)}.crt{font-size:18px;font-weight:800}.crd{font-size:13px;color:#cfe0ea}
+.crby{font-size:11px;color:#cfe0ea;text-align:right}
+.crtiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.crtile{background:#f4f6f8;border-radius:12px;padding:8px 10px}.crtile b{display:block;font-size:20px;color:var(--navy)}.crtile small{font-size:11px;color:var(--muted)}
+.crtile.warn b{color:#b88600}.crtile.bad b{color:var(--red)}
+.crg{width:100%;border-collapse:collapse;font-size:11px}.crg th{background:#f4f6f8;color:var(--blue);padding:5px 3px;font-weight:700}
+.crg td{border-bottom:1px solid var(--line);padding:4px 2px;text-align:center}.crg td.crp{text-align:left;font-weight:600;white-space:nowrap}
+.crg span{display:inline-block;min-width:34px;border-radius:6px;padding:2px 4px;font-weight:700}
+.cr-ok{background:#e3f4d0;color:#3d6b00}.cr-bad{background:#fde1df;color:var(--red)}.cr-off{background:#e6eef4;color:var(--blue)}.cr-none{color:#b0b8c0}
+.crkey{font-size:10px;color:var(--muted);margin:6px 0 10px}
+.crs{margin-top:10px;font-size:13px}.crs>b{color:var(--navy)}
+.crl{padding:5px 0;border-bottom:1px solid var(--line);line-height:1.4}
+.crsev{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#c5ccd3}.crsev.sHigh{background:var(--red)}.crsev.sMedium{background:var(--amber)}
+.crf{font-size:10px;color:var(--muted);text-align:right;margin-top:10px}
+@media(max-width:600px){.crtiles{grid-template-columns:repeat(2,1fr)}}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 @media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{display:block;position:absolute;left:0;top:0;width:100%}header,footer{display:none}}
 </style>
@@ -228,7 +246,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <input type="file" id="photoInput" accept="image/*" capture="environment" class="hide">
   <div id="printArea"></div>
 </main>
-<footer>Maniax Park Checks v1.4 . View Emirates Sports Club LLC</footer>
+<footer>Maniax Park Checks v1.5 . View Emirates Sports Club LLC</footer>
 
 <div id="pinModal" class="modal hide">
   <div class="sheet">
@@ -254,7 +272,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <script>
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbxccSYsCZvOqLrqAsf3ncAKuG1kDAzvxm6imNSWZRgVrah2hlJViT8YoAdX4oPauVVbpA/exec';
-var VERSION = '1.4';
+var VERSION = '1.5';
 var S = { boot: null, scan: null, answers: {}, energy: {}, photoTarget: null, pos: null, watchId: null, stream: null, scanning: false, mgr: null, mgrTab: 'dash', dashDate: null, dashOnlyProblems: false, pinMode: null, pin: '', busy: false };
 
 // ---------------------------------------------------------------- utilities
@@ -674,13 +692,13 @@ function roleRank(r) { return { JUNIOR: 1, MANAGER: 2, CCTV: 2, OPSHOD: 3, CLEVE
 function renderMgr() {
   view('vMgr');
   var tabs = [['dash', 'Dashboard'], ['alerts', 'Alerts'], ['log', 'Log']];
-  if (S.mgr.role === 'CCTV') tabs = [['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['csum', 'CCTV summary'], ['dash', 'Park checks']];
-  else if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['csum', 'CCTV summary']]);
+  if (S.mgr.role === 'CCTV') tabs = [['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'Daily report'], ['csum', 'CCTV summary'], ['dash', 'Park checks']];
+  else if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'CCTV report'], ['csum', 'CCTV summary']]);
   else tabs = tabs.concat([['obs', 'CCTV issues']]);
   if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['staff', 'Staff'], ['cps', 'Check points'], ['settings', 'Settings']]);
   $('mgrTabs').innerHTML = tabs.map(function (t) { return '<button class="' + (S.mgrTab === t[0] ? 'on' : '') + '" onclick="mgrTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') +
     '<button onclick="logout()">Log out ' + esc(S.mgr.name.split(' ')[0]) + '</button>';
-  ({ dash: renderDash, alerts: renderAlerts, log: renderLog, staff: renderStaff, cps: renderCps, settings: renderSettings, cctv: renderCctv, obs: renderObs, csum: renderCsum })[S.mgrTab]();
+  ({ dash: renderDash, alerts: renderAlerts, log: renderLog, staff: renderStaff, cps: renderCps, settings: renderSettings, cctv: renderCctv, obs: renderObs, csum: renderCsum, crep: renderCrep })[S.mgrTab]();
 }
 function mgrTab(t) { S.mgrTab = t; renderMgr(); }
 function logout() { S.mgr = null; ssSet('mxpc_session', null); goHome(); }
@@ -1158,6 +1176,116 @@ async function renderCsum() {
       '<div class="muted">' + esc(r.ref) + ' . ' + esc(r.date) + ' . ' + r.daysOpen + ' day(s) open' + (r.repeat === 'Yes' ? ' . repeat' : '') + '</div></div></div>';
   }).join('') : '<p class="muted">Nothing open.</p>') + '</div>';
   $('mgrBody').innerHTML = h;
+}
+
+
+// ---------------------------------------------------------------- CCTV daily report (v1.5)
+var CR = { date: null };
+function crDayLabel(d) {
+  var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var w = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var x = new Date(d + 'T00:00:00Z');
+  return w[x.getUTCDay()] + ' ' + x.getUTCDate() + ' ' + m[x.getUTCMonth()] + ' ' + x.getUTCFullYear();
+}
+function crCell(j, park, item) {
+  var v = (j.data[park] || {})[item] || {};
+  var val = v.value || '';
+  if (!val) return { t: '-', c: 'cr-none', ok: false, done: false };
+  if (item.indexOf('AC ') === 0) {
+    if (val === 'Off') return { t: 'Off', c: 'cr-off', ok: true, done: true };
+    if (val === 'No photo') return { t: 'No photo', c: 'cr-bad', ok: false, done: true };
+    var sp = parseInt(v.setpoint, 10);
+    var low = !isNaN(sp) && sp < j.minSetpoint && j.season !== 'SUMMER';
+    return { t: (isNaN(sp) ? 'On' : sp + ' C'), c: low ? 'cr-bad' : 'cr-ok', ok: !low, done: true };
+  }
+  if (val === 'Done') return { t: 'Yes', c: 'cr-ok', ok: true, done: true };
+  return { t: 'No', c: 'cr-bad', ok: false, done: true };
+}
+async function renderCrep() {
+  if (!CR.date) CR.date = todayDubai();
+  $('mgrBody').innerHTML = '<div class="card"><p class="muted">Building the report</p></div>';
+  var a = await api('cctvDay', { session: S.mgr.session, date: CR.date });
+  if (!a.ok) { mgrErr(a); return; }
+  var b = await api('cctvObsList', { session: S.mgr.session, status: 'all' });
+  if (!b.ok) { mgrErr(b); return; }
+  CR.day = a; CR.obs = b;
+  drawCrep();
+}
+function crStats() {
+  var j = CR.day, day = j.date;
+  var items = j.daily.map(function (d) { return d[0]; }).concat(j.rounds.map(function (t) { return 'AC ' + t; }));
+  var st = { dailyDone: 0, dailyTotal: j.daily.length * j.parks.length, acDone: 0, acTotal: j.rounds.length * j.parks.length, problems: 0 };
+  j.parks.forEach(function (p) {
+    items.forEach(function (it) {
+      var c = crCell(j, p.id, it);
+      if (c.done) { if (it.indexOf('AC ') === 0) st.acDone++; else st.dailyDone++; }
+      if (c.done && !c.ok) st.problems++;
+    });
+  });
+  var rows = CR.obs.rows;
+  st.raised = rows.filter(function (r) { return r.date === day; });
+  st.closed = rows.filter(function (r) { return r.status === 'Closed' && r.closed === day; });
+  st.open = rows.filter(function (r) { return r.status !== 'Closed'; });
+  st.high = st.open.filter(function (r) { return r.severity === 'High'; }).length;
+  return st;
+}
+function drawCrep() {
+  var j = CR.day, st = crStats();
+  var h = '<div class="card noprint"><div class="cchead"><div><h2>Daily report</h2><p class="muted">Screenshot the report below and post it in the CCTV group, or copy the text version.</p></div>' +
+    '<input type="date" value="' + esc(j.date) + '" max="' + esc(j.today) + '" onchange="CR.date=this.value;renderCrep()" style="max-width:170px"></div>' +
+    '<div class="allrow" style="margin-top:10px"><button class="b-light" onclick="crCopy()">Copy text for WhatsApp</button></div><p class="muted" id="crMsg"></p></div>';
+  h += '<div class="crep" id="crep">' +
+    '<div class="crh"><div><div class="crb">AIR MANIAX . STREET MANIAX</div><div class="crt">CCTV daily report</div><div class="crd">' + esc(crDayLabel(j.date)) + '</div></div>' +
+    '<div class="crby">By ' + esc(S.mgr.name) + '<br>' + esc(nowStamp()) + '</div></div>' +
+    '<div class="crtiles">' +
+    '<div class="crtile"><b>' + st.dailyDone + '/' + st.dailyTotal + '</b><small>Daily checks logged</small></div>' +
+    '<div class="crtile"><b>' + st.acDone + '/' + st.acTotal + '</b><small>AC rounds logged</small></div>' +
+    '<div class="crtile' + (st.raised.length ? ' warn' : '') + '"><b>' + st.raised.length + '</b><small>Issues raised</small></div>' +
+    '<div class="crtile"><b>' + st.closed.length + '</b><small>Issues closed</small></div>' +
+    '<div class="crtile' + (st.open.length ? ' warn' : '') + '"><b>' + st.open.length + '</b><small>Open in total</small></div>' +
+    '<div class="crtile' + (st.high ? ' bad' : '') + '"><b>' + st.high + '</b><small>High open</small></div></div>' +
+    '<div class="scroll"><table class="crg"><tr><th>Park</th>' + j.daily.map(function (d) { return '<th>' + esc(d[1].split(' ')[0]) + '</th>'; }).join('') +
+    j.rounds.map(function (t) { return '<th>' + esc(ccTime(t)) + '</th>'; }).join('') + '</tr>' +
+    j.parks.map(function (p) {
+      return '<tr><td class="crp">' + esc(p.name) + '</td>' + j.daily.map(function (d) { var c = crCell(j, p.id, d[0]); return '<td><span class="' + c.c + '">' + esc(c.t) + '</span></td>'; }).join('') +
+        j.rounds.map(function (t) { var c = crCell(j, p.id, 'AC ' + t); return '<td><span class="' + c.c + '">' + esc(c.t) + '</span></td>'; }).join('') + '</tr>';
+    }).join('') + '</table></div>' +
+    '<div class="crkey">Daily checks Yes or No . AC rounds show the lowest setpoint, Off when all ACs are off, red when below ' + esc(String(j.minSetpoint)) + ' C or no photo . - not logged</div>';
+  h += '<div class="crs"><b>Issues raised</b>' + (st.raised.length ? st.raised.map(crLine).join('') : '<div class="crl muted">None</div>') + '</div>';
+  h += '<div class="crs"><b>Issues closed</b>' + (st.closed.length ? st.closed.map(function (r) {
+    return '<div class="crl"><span class="crsev s' + esc(r.severity) + '"></span>' + esc(r.parkName) + ', ' + esc(r.observation) + (r.outcome ? '<div class="muted">Outcome ' + esc(r.outcome) + '</div>' : '') + '</div>';
+  }).join('') : '<div class="crl muted">None</div>') + '</div>';
+  var older = st.open.filter(function (r) { return r.date !== j.date; });
+  h += '<div class="crs"><b>Still open from earlier days</b>' + (older.length ? older.slice(0, 10).map(function (r) {
+    return '<div class="crl"><span class="crsev s' + esc(r.severity) + '"></span>' + esc(r.parkName) + ', ' + esc(r.observation) + ' <span class="muted">(' + r.daysOpen + ' day' + (r.daysOpen === 1 ? '' : 's') + ')</span></div>';
+  }).join('') + (older.length > 10 ? '<div class="crl muted">and ' + (older.length - 10) + ' more</div>' : '') : '<div class="crl muted">None</div>') + '</div>';
+  h += '<div class="crf">Maniax Park Checks v' + VERSION + '</div></div>';
+  $('mgrBody').innerHTML = h;
+}
+function crLine(r) {
+  return '<div class="crl"><span class="crsev s' + esc(r.severity) + '"></span>' + esc(r.parkName) + ', ' + esc(r.observation) +
+    ' <span class="muted">(' + esc(r.severity) + ', ' + esc(r.status) + ')</span></div>';
+}
+function nowStamp() {
+  var d = new Date(Date.now() + 4 * 3600000);
+  return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+}
+function crCopy() {
+  var j = CR.day, st = crStats();
+  var t = 'CCTV daily report, ' + crDayLabel(j.date) + '\n' +
+    'Daily checks logged ' + st.dailyDone + '/' + st.dailyTotal + '\n' +
+    'AC rounds logged ' + st.acDone + '/' + st.acTotal + '\n' +
+    'Issues raised ' + st.raised.length + ', closed ' + st.closed.length + ', open in total ' + st.open.length + ' (' + st.high + ' high)\n';
+  if (st.raised.length) t += '\nRaised today\n' + st.raised.map(function (r) { return '- ' + r.parkName + ', ' + r.observation + ' (' + r.severity + ')'; }).join('\n') + '\n';
+  if (st.closed.length) t += '\nClosed today\n' + st.closed.map(function (r) { return '- ' + r.parkName + ', ' + r.observation; }).join('\n') + '\n';
+  t += '\nFull report in Maniax Park Checks';
+  var done = function () { $('crMsg').textContent = 'Copied. Paste it into the WhatsApp group.'; };
+  try { navigator.clipboard.writeText(t).then(done, function () { crFallback(t); done(); }); } catch (e) { crFallback(t); done(); }
+}
+function crFallback(t) {
+  var ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
 }
 
 buildPad();
