@@ -100,6 +100,11 @@ textarea{min-height:70px}
 .qrcard img{width:220px;height:220px;image-rendering:pixelated}
 .qrcard h4{font-size:17px;color:var(--navy);margin:6px 0 2px}
 .qrcard p{font-size:11px;color:var(--muted)}
+.rp{font-family:Arial,sans-serif;color:#111;font-size:11px}
+.rp h1{font-size:16px;margin:0 0 2px}.rp h2{font-size:13px;margin:14px 0 4px}.rp .m{color:#555;margin-bottom:8px}
+.rp table{width:100%;border-collapse:collapse;margin-top:4px}.rp th,.rp td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}
+.rp th{background:#eee}.rp .fail{color:#b00;font-weight:700}.rp .one{page-break-inside:avoid;margin-top:12px}.rp .pb{page-break-before:always}
+.rbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.rbar .btn{margin-top:0;padding:11px;font-size:13px}
 #printArea{display:none}
 /* cctv */
 .cchead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
@@ -246,7 +251,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <input type="file" id="photoInput" accept="image/*" capture="environment" class="hide">
   <div id="printArea"></div>
 </main>
-<footer>Maniax Park Checks v1.5 . View Emirates Sports Club LLC</footer>
+<footer>Maniax Park Checks v1.6 . View Emirates Sports Club LLC</footer>
 
 <div id="pinModal" class="modal hide">
   <div class="sheet">
@@ -272,7 +277,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <script>
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbxccSYsCZvOqLrqAsf3ncAKuG1kDAzvxm6imNSWZRgVrah2hlJViT8YoAdX4oPauVVbpA/exec';
-var VERSION = '1.5';
+var VERSION = '1.6';
 var S = { boot: null, scan: null, answers: {}, energy: {}, photoTarget: null, pos: null, watchId: null, stream: null, scanning: false, mgr: null, mgrTab: 'dash', dashDate: null, dashOnlyProblems: false, pinMode: null, pin: '', busy: false };
 
 // ---------------------------------------------------------------- utilities
@@ -691,14 +696,14 @@ function openManager() {
 function roleRank(r) { return { JUNIOR: 1, MANAGER: 2, CCTV: 2, OPSHOD: 3, CLEVEL: 4 }[r] || 0; }
 function renderMgr() {
   view('vMgr');
-  var tabs = [['dash', 'Dashboard'], ['alerts', 'Alerts'], ['log', 'Log']];
+  var tabs = [['dash', 'Dashboard'], ['alerts', 'Alerts'], ['log', 'Log'], ['records', 'Records']];
   if (S.mgr.role === 'CCTV') tabs = [['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'Daily report'], ['csum', 'CCTV summary'], ['dash', 'Park checks']];
   else if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'CCTV report'], ['csum', 'CCTV summary']]);
   else tabs = tabs.concat([['obs', 'CCTV issues']]);
   if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['staff', 'Staff'], ['cps', 'Check points'], ['settings', 'Settings']]);
   $('mgrTabs').innerHTML = tabs.map(function (t) { return '<button class="' + (S.mgrTab === t[0] ? 'on' : '') + '" onclick="mgrTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') +
     '<button onclick="logout()">Log out ' + esc(S.mgr.name.split(' ')[0]) + '</button>';
-  ({ dash: renderDash, alerts: renderAlerts, log: renderLog, staff: renderStaff, cps: renderCps, settings: renderSettings, cctv: renderCctv, obs: renderObs, csum: renderCsum, crep: renderCrep })[S.mgrTab]();
+  ({ dash: renderDash, alerts: renderAlerts, log: renderLog, records: renderRecords, staff: renderStaff, cps: renderCps, settings: renderSettings, cctv: renderCctv, obs: renderObs, csum: renderCsum, crep: renderCrep })[S.mgrTab]();
 }
 function mgrTab(t) { S.mgrTab = t; renderMgr(); }
 function logout() { S.mgr = null; ssSet('mxpc_session', null); goHome(); }
@@ -789,6 +794,7 @@ async function showSub(id) {
   var j = await api('subDetail', { session: S.mgr.session, subId: id });
   if (!j.ok) { $('infoBody').innerHTML = '<div class="err">' + esc(j.error) + '</div>'; return; }
   var s = j.sub;
+  S.lastSub = j;
   var h = '<h2>' + esc(s.what) + '</h2><p class="muted">' + esc(s.point) + ', ' + esc(s.park) + '. By ' + esc(s.staff) + '. Scanned ' + esc(String(s.scan).substring(11)) + ', submitted ' + esc(String(s.time).substring(11)) + ' (' + esc(fmtDur(s.duration)) + ').' +
     (s.distance ? ' ' + esc(s.distance) + ' m from the park centre.' : '') + '</p>' + (s.flags ? '<div class="err">' + esc(s.flags) + '</div>' : '');
   if (j.answers.length) {
@@ -803,7 +809,125 @@ async function showSub(id) {
     h += '<table class="tbl" style="margin-top:10px">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>' +
       (e['Photo URL'] ? '<p><a href="' + esc(e['Photo URL']) + '" target="_blank">Photo</a></p>' : '');
   }
+  h += '<button class="btn b-navy" style="padding:11px;font-size:14px" onclick="printOneSub()">Print or save as PDF</button>';
   $('infoBody').innerHTML = h;
+}
+
+// ---------------------------------------------------------------- compliance records
+function isoDay(d) { return d.toISOString().substring(0, 10); }
+function addDays(day, n) { var d = new Date(day + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return isoDay(d); }
+function renderRecords() {
+  var today = todayDubai();
+  var from = S.recFrom || addDays(today, -6), to = S.recTo || today, park = S.recPark || 'ALL';
+  var opts = '<option value="ALL">All my parks</option>' + (S.boot.parks || []).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === park ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
+  $('mgrBody').innerHTML = '<div class="card"><h2>Compliance records</h2><p class="muted">Proof that checks were done, for Dubai Municipality or any inspection. Every check is kept permanently in the system, so any date can be pulled. Up to 92 days per log, 31 days for full checklists.</p>' +
+    '<label for="recPark">Park</label><select id="recPark">' + opts + '</select>' +
+    '<div class="grid2"><div><label for="recFrom">From</label><input type="date" id="recFrom" value="' + esc(from) + '"></div><div><label for="recTo">To</label><input type="date" id="recTo" value="' + esc(to) + '"></div></div>' +
+    '<div class="rbar"><button class="btn b-orange" onclick="loadRecords(false)">Show log</button><button class="btn b-navy" onclick="recordsAction(\'printLog\')">Print log</button>' +
+    '<button class="btn b-navy" onclick="recordsAction(\'printFull\')">Print full checklists</button><button class="btn b-light" onclick="recordsAction(\'csv\')">Download Excel (CSV)</button></div></div>' +
+    '<div id="recOut"></div>';
+}
+function recInputs() {
+  S.recPark = $('recPark').value; S.recFrom = $('recFrom').value; S.recTo = $('recTo').value;
+  return { session: S.mgr.session, park: S.recPark, from: S.recFrom, to: S.recTo };
+}
+async function fetchRecords(full) {
+  var q = recInputs(); q.full = full;
+  $('recOut').innerHTML = '<div class="card muted">Loading records</div>';
+  var j = await api('records', q);
+  if (!j.ok) { $('recOut').innerHTML = '<div class="err">' + esc(j.error) + '</div>'; return null; }
+  return j;
+}
+async function loadRecords() {
+  var j = await fetchRecords(false);
+  if (!j) return;
+  var h = dailyHtml(j, false);
+  h += '<div class="card"><h2>Checks done (' + j.rows.length + ')</h2><div class="scroll"><table class="tbl"><tr><th>Date</th><th>Time</th><th>Park</th><th>Check</th><th>Staff</th><th>Timing</th><th>Items</th><th>Fails</th></tr>' +
+    j.rows.map(function (r) {
+      return '<tr class="click" onclick="showSub(\'' + esc(r.id) + '\')"><td>' + esc(r.date) + '</td><td>' + esc(r.time.substring(0, 5)) + '</td><td>' + esc(r.park) + '</td><td>' + esc(r.what) + '<div class="muted">' + esc(r.point) + '</div></td><td>' + esc(r.staff) + '</td><td>' + esc(r.timing) + '</td><td>' + esc(r.items) + '</td><td>' + (r.fails && r.fails !== '0' ? '<span class="flag">' + esc(r.fails) + '</span>' : '0') + '</td></tr>';
+    }).join('') + '</table></div><p class="muted" style="margin-top:8px">Tap a row to see every individual check.</p></div>';
+  $('recOut').innerHTML = h;
+}
+function dailyHtml(j, forPrint) {
+  var rows = j.daily.map(function (d) {
+    var name = j.parks[d.park] || d.park;
+    if (d.closed) return '<tr><td>' + esc(d.date) + '</td><td>' + esc(name) + '</td><td colspan="5">Closed</td></tr>';
+    var pct = d.expected ? Math.round(((d.onTime + d.late) / d.expected) * 100) : 0;
+    return '<tr><td>' + esc(d.date) + '</td><td>' + esc(name) + '</td><td>' + d.expected + '</td><td>' + d.onTime + '</td><td>' + d.late + '</td><td' + (d.missed ? ' class="' + (forPrint ? 'fail' : 'flag') + '"' : '') + '>' + d.missed + (d.pending ? ' (' + d.pending + ' still due)' : '') + '</td><td>' + pct + '%</td></tr>';
+  }).join('');
+  var t = '<table class="' + (forPrint ? '' : 'tbl') + '"><tr><th>Date</th><th>Park</th><th>Due</th><th>On time</th><th>Late</th><th>Missed</th><th>Done</th></tr>' + rows + '</table>';
+  return forPrint ? '<h2>Daily completion</h2>' + t : '<div class="card"><h2>Daily completion</h2><div class="scroll">' + t + '</div></div>';
+}
+function printHead(j, title) {
+  var parks = Object.keys(j.parks).map(function (k) { return j.parks[k]; }).join(', ');
+  return '<h1>' + esc(title) + '</h1><div class="m">View Emirates Sports Club LLC . Maniax Park Checks<br>' + esc(parks) + '<br>' + esc(j.from) + ' to ' + esc(j.to) + '. Generated ' + esc(j.generated) + ' (Dubai) by ' + esc(j.by) + '.</div>';
+}
+function subBlockHtml(s, answers, energy, parkName, extraClass) {
+  var h = '<div class="one ' + (extraClass || '') + '"><h2>' + esc(s.what) + '</h2><div class="m">' + esc(parkName) + ', ' + esc(s.point) + '. Done by ' + esc(s.staff) + ' on ' + esc(s.date) + ', scanned ' + esc(s.scan) + ', submitted ' + esc(s.time) +
+    (s.timing ? ' (' + esc(s.timing) + ')' : '') + '. Ref ' + esc(s.id) + '.</div>';
+  if (answers && answers.length) {
+    h += '<table><tr><th>#</th><th>Check</th><th>Answer</th><th>Comment</th></tr>' + answers.map(function (a) {
+      return '<tr><td>' + esc(a.no) + '</td><td>' + (a.section ? '<b>' + esc(a.section) + '</b>. ' : '') + esc(a.prompt) + '</td><td' + (a.result === 'FAIL' ? ' class="fail"' : '') + '>' + esc(a.answer) + '</td><td>' + esc(a.comment) + (a.photo ? ' Photo: ' + esc(a.photo) : '') + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  if (energy) {
+    var e = energy;
+    var rows = [['Type', e.type], ['AC', e.ac], ['Setpoint C', e.setpoint], ['Customers in', e.customers], ['Reason off', e.offReason], ['Temperature C', e.temp],
+      ['Lights off', e.lights], ['Equipment off', e.equipment], ['AC all off', e.acAllOff], ['Result', e.result], ['Alert', e.alert], ['Comment', e.comment], ['Photo', e.photo]].filter(function (r) { return r[1]; });
+    h += '<table>' + rows.map(function (r) { return '<tr><th style="width:120px">' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>';
+  }
+  return h + '</div>';
+}
+function doPrint(html) {
+  $('printArea').innerHTML = '<div class="rp">' + html + '</div>';
+  setTimeout(function () { window.print(); }, 300);
+}
+function printOneSub() {
+  var j = S.lastSub; if (!j) return;
+  var s = j.sub;
+  var e = j.energy;
+  var en = e ? { type: e.Type, ac: e['AC State'], setpoint: e['Setpoint C'], customers: e['Customers In'], offReason: e['Off Reason'], temp: e['Temperature C'],
+    lights: e['Lights Off'], equipment: e['Equipment Off'], acAllOff: e['AC All Off'], result: e.Result, alert: e.Alert, comment: e.Comment, photo: e['Photo URL'] } : null;
+  var parkName = ((S.boot.parks || []).filter(function (p) { return p.id === s.park; })[0] || {}).name || s.park;
+  var one = { id: s.id, what: s.what, point: s.point, staff: s.staff, date: String(s.time).substring(0, 10), scan: String(s.scan).substring(11, 19), time: String(s.time).substring(11, 19) };
+  doPrint('<h1>Checklist record</h1><div class="m">View Emirates Sports Club LLC . Maniax Park Checks. Printed ' + esc(new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dubai' })) + ' (Dubai) by ' + esc(S.mgr.name) + '.</div>' +
+    subBlockHtml(one, j.answers, en, parkName, ''));
+}
+async function recordsAction(kind) {
+  var full = kind !== 'printLog';
+  var j = await fetchRecords(full);
+  if (!j) return;
+  $('recOut').innerHTML = '<div class="card muted">' + j.rows.length + ' checks found.' + (kind === 'csv' ? ' Download started.' : ' Print window opened.') + '</div>';
+  if (kind === 'csv') { downloadCsv(j); return; }
+  var html = printHead(j, kind === 'printLog' ? 'Checklist completion log' : 'Checklist records with every check') + dailyHtml(j, true);
+  if (kind === 'printLog') {
+    html += '<h2>Checks done (' + j.rows.length + ')</h2><table><tr><th>Date</th><th>Time</th><th>Park</th><th>Check</th><th>Check point</th><th>Staff</th><th>Timing</th><th>Items</th><th>Fails</th></tr>' +
+      j.rows.map(function (r) { return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.time) + '</td><td>' + esc(r.park) + '</td><td>' + esc(r.what) + '</td><td>' + esc(r.point) + '</td><td>' + esc(r.staff) + '</td><td>' + esc(r.timing) + '</td><td>' + esc(r.items) + '</td><td' + (r.fails && r.fails !== '0' ? ' class="fail"' : '') + '>' + esc(r.fails) + '</td></tr>'; }).join('') + '</table>';
+  } else {
+    html += j.rows.map(function (r, i) { return subBlockHtml(r, r.answers, r.energy, j.parks[r.park] || r.park, i === 0 ? 'pb' : ''); }).join('');
+  }
+  doPrint(html);
+}
+function csvCell(v) { v = String(v === undefined || v === null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function downloadCsv(j) {
+  var lines = [['Date', 'Time', 'Park', 'Check', 'Check point', 'Staff', 'Staff ID', 'Timing', 'Item no', 'Section', 'Check item', 'Answer', 'Result', 'Comment', 'Photo', 'Ref']];
+  j.rows.forEach(function (r) {
+    var base = [r.date, r.time, j.parks[r.park] || r.park, r.what, r.point, r.staff, r.staffId, r.timing];
+    if (r.answers && r.answers.length) {
+      r.answers.forEach(function (a) { lines.push(base.concat([a.no, a.section, a.prompt, a.answer, a.result, a.comment, a.photo, r.id])); });
+    } else if (r.energy) {
+      var e = r.energy;
+      var desc = ['AC ' + (e.ac || ''), e.setpoint ? 'setpoint ' + e.setpoint + ' C' : '', e.temp ? 'temp ' + e.temp + ' C' : '', e.lights ? 'lights off ' + e.lights : '', e.equipment ? 'equipment off ' + e.equipment : ''].filter(function (x) { return x && x !== 'AC '; }).join(', ');
+      lines.push(base.concat(['', e.type, 'Energy and temperature', desc, e.result, e.comment, e.photo, r.id]));
+    } else {
+      lines.push(base.concat(['', '', '', '', '', '', '', r.id]));
+    }
+  });
+  var csv = '\ufeff' + lines.map(function (l) { return l.map(csvCell).join(','); }).join('\r\n');
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  a.download = 'Maniax checks ' + j.from + ' to ' + j.to + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
 }
 
 // ---------------------------------------------------------------- staff
