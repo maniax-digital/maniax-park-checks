@@ -251,7 +251,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
   <input type="file" id="photoInput" accept="image/*" capture="environment" class="hide">
   <div id="printArea"></div>
 </main>
-<footer>Maniax Park Checks v1.6 . View Emirates Sports Club LLC</footer>
+<footer>Maniax Park Checks v1.6.1 . View Emirates Sports Club LLC</footer>
 
 <div id="pinModal" class="modal hide">
   <div class="sheet">
@@ -277,7 +277,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <script>
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbxccSYsCZvOqLrqAsf3ncAKuG1kDAzvxm6imNSWZRgVrah2hlJViT8YoAdX4oPauVVbpA/exec';
-var VERSION = '1.6';
+var VERSION = '1.6.1';
 var S = { boot: null, scan: null, answers: {}, energy: {}, photoTarget: null, pos: null, watchId: null, stream: null, scanning: false, mgr: null, mgrTab: 'dash', dashDate: null, dashOnlyProblems: false, pinMode: null, pin: '', busy: false };
 
 // ---------------------------------------------------------------- utilities
@@ -820,7 +820,7 @@ function renderRecords() {
   var today = todayDubai();
   var from = S.recFrom || addDays(today, -6), to = S.recTo || today, park = S.recPark || 'ALL';
   var opts = '<option value="ALL">All my parks</option>' + (S.boot.parks || []).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === park ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
-  $('mgrBody').innerHTML = '<div class="card"><h2>Compliance records</h2><p class="muted">Proof that checks were done, for Dubai Municipality or any inspection. Every check is kept permanently in the system, so any date can be pulled. Up to 92 days per log, 31 days for full checklists.</p>' +
+  $('mgrBody').innerHTML = '<div class="card"><h2>Compliance records</h2><p class="muted">Proof that checks were done, for Dubai Municipality or any inspection. Show log lists every checklist with the individual checks under it. Every check is kept permanently in the system, so any date can be pulled. Up to 92 days per log, 31 days for full checklists.</p>' +
     '<label for="recPark">Park</label><select id="recPark">' + opts + '</select>' +
     '<div class="grid2"><div><label for="recFrom">From</label><input type="date" id="recFrom" value="' + esc(from) + '"></div><div><label for="recTo">To</label><input type="date" id="recTo" value="' + esc(to) + '"></div></div>' +
     '<div class="rbar"><button class="btn b-orange" onclick="loadRecords(false)">Show log</button><button class="btn b-navy" onclick="recordsAction(\'printLog\')">Print log</button>' +
@@ -839,15 +839,46 @@ async function fetchRecords(full) {
   return j;
 }
 async function loadRecords() {
-  var j = await fetchRecords(false);
+  var q = recInputs();
+  var days = Math.round((new Date(q.to + 'T00:00:00Z') - new Date(q.from + 'T00:00:00Z')) / 86400000) + 1;
+  var j = await fetchRecords(days <= 31);
   if (!j) return;
+  S.recData = j;
   var h = dailyHtml(j, false);
-  h += '<div class="card"><h2>Checks done (' + j.rows.length + ')</h2><div class="scroll"><table class="tbl"><tr><th>Date</th><th>Time</th><th>Park</th><th>Check</th><th>Staff</th><th>Timing</th><th>Items</th><th>Fails</th></tr>' +
-    j.rows.map(function (r) {
-      return '<tr class="click" onclick="showSub(\'' + esc(r.id) + '\')"><td>' + esc(r.date) + '</td><td>' + esc(r.time.substring(0, 5)) + '</td><td>' + esc(r.park) + '</td><td>' + esc(r.what) + '<div class="muted">' + esc(r.point) + '</div></td><td>' + esc(r.staff) + '</td><td>' + esc(r.timing) + '</td><td>' + esc(r.items) + '</td><td>' + (r.fails && r.fails !== '0' ? '<span class="flag">' + esc(r.fails) + '</span>' : '0') + '</td></tr>';
-    }).join('') + '</table></div><p class="muted" style="margin-top:8px">Tap a row to see every individual check.</p></div>';
+  h += '<div class="card"><h2>Checks done (' + j.rows.length + ')</h2>' +
+    (j.full ? '<div class="rbar" style="margin-bottom:10px"><button class="btn b-light" onclick="toggleAllChecks(true)">Show all checks</button><button class="btn b-light" onclick="toggleAllChecks(false)">Hide all checks</button></div>' : '<p class="muted">Over 31 days: tap a row to see its checks, or pick a shorter range to show them all here.</p>') +
+    '<div class="scroll"><table class="tbl"><tr><th>Date</th><th>Time</th><th>Park</th><th>Check</th><th>Staff</th><th>Timing</th><th>Items</th><th>Fails</th></tr>' +
+    j.rows.map(function (r, i) {
+      var click = j.full ? 'toggleChecks(' + i + ')' : 'showSub(\'' + esc(r.id) + '\')';
+      var row = '<tr class="click" onclick="' + click + '"><td>' + esc(r.date) + '</td><td>' + esc(r.time.substring(0, 5)) + '</td><td>' + esc(r.park) + '</td><td>' + esc(r.what) + '<div class="muted">' + esc(r.point) + (j.full ? ' . <span style="color:var(--blue);font-weight:600" id="rcl_' + i + '">Show checks</span>' : '') + '</div></td><td>' + esc(r.staff) + '</td><td>' + esc(r.timing) + '</td><td>' + esc(r.items) + '</td><td>' + (r.fails && r.fails !== '0' ? '<span class="flag">' + esc(r.fails) + '</span>' : '0') + '</td></tr>';
+      if (j.full) row += '<tr id="rcd_' + i + '" class="hide"><td colspan="8" style="background:#f7f9fb">' + checksHtml(r) + '</td></tr>';
+      return row;
+    }).join('') + '</table></div></div>';
   $('recOut').innerHTML = h;
 }
+function checksHtml(r) {
+  var h = '';
+  if (r.answers && r.answers.length) {
+    h += '<table class="tbl"><tr><th>#</th><th>Check</th><th>Answer</th></tr>' + r.answers.map(function (a) {
+      return '<tr><td>' + esc(a.no) + '</td><td>' + (a.section ? '<b>' + esc(a.section) + '</b>. ' : '') + esc(a.prompt) + (a.comment ? '<div class="muted">' + esc(a.comment) + '</div>' : '') + (a.photo ? '<div><a href="' + esc(a.photo) + '" target="_blank">Photo</a></div>' : '') + '</td><td' + (a.result === 'FAIL' ? ' class="flag"' : '') + '>' + esc(a.answer) + '</td></tr>';
+    }).join('') + '</table>';
+  }
+  if (r.energy) {
+    var e = r.energy;
+    var rows = [['Type', e.type], ['AC', e.ac], ['Setpoint C', e.setpoint], ['Customers in', e.customers], ['Reason off', e.offReason], ['Temperature C', e.temp],
+      ['Lights off', e.lights], ['Equipment off', e.equipment], ['AC all off', e.acAllOff], ['Result', e.result], ['Alert', e.alert], ['Comment', e.comment]].filter(function (x) { return x[1]; });
+    h += '<table class="tbl">' + rows.map(function (x) { return '<tr><td>' + esc(x[0]) + '</td><td>' + esc(x[1]) + '</td></tr>'; }).join('') + '</table>' + (e.photo ? '<p><a href="' + esc(e.photo) + '" target="_blank">Photo</a></p>' : '');
+  }
+  return (h || '<p class="muted">No item detail recorded.</p>') + '<button class="btn b-navy" style="padding:9px;font-size:13px;margin-top:8px" onclick="event.stopPropagation();showSub(\'' + esc(r.id) + '\')">Open or print this checklist</button>';
+}
+function toggleChecks(i, force) {
+  var d = $('rcd_' + i), l = $('rcl_' + i);
+  if (!d) return;
+  var show = force === undefined ? d.classList.contains('hide') : force;
+  d.classList.toggle('hide', !show);
+  if (l) l.textContent = show ? 'Hide checks' : 'Show checks';
+}
+function toggleAllChecks(show) { (S.recData ? S.recData.rows : []).forEach(function (r, i) { toggleChecks(i, show); }); }
 function dailyHtml(j, forPrint) {
   var rows = j.daily.map(function (d) {
     var name = j.parks[d.park] || d.park;
