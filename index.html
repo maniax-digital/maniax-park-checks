@@ -70,6 +70,20 @@ textarea{min-height:70px}
 .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .pad button{padding:18px;border-radius:14px;border:0;background:#e6eef4;font:700 22px Poppins,Arial;color:var(--navy);cursor:pointer}
 /* manager */
+.mlay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:16px;align-items:start}
+.snav{background:#fff;border-radius:16px;padding:10px;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow:auto;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.ngrp{margin-bottom:4px}
+.ngh{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;padding:9px 10px;font:700 11px Poppins,Arial;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);cursor:pointer}
+.ngh .chev{transition:transform .15s;font-size:12px}.ngrp.shut .chev{transform:rotate(-90deg)}.ngrp.shut .nitems{display:none}
+.nitems button{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;text-align:left;padding:9px 12px;margin:1px 0;border-radius:10px;font:600 14px Poppins,Arial;color:var(--blue);cursor:pointer}
+.nitems button:hover{background:#f0f4f7}.nitems button.on{background:var(--navy);color:#fff}
+.nitems .soon{color:#9aa5b1;cursor:default;font-weight:500}.nitems .soon:hover{background:none}
+.nb{font-size:9px;font-weight:700;padding:2px 7px;border-radius:9px;white-space:nowrap}.nb.live{background:#eef7d9;color:#4d6d00}.nb.cs{background:#f0f2f4;color:#8a96a3}
+.nout{width:100%;border:0;background:#f4f6f8;border-radius:10px;padding:10px;margin-top:8px;font:600 13px Poppins,Arial;color:var(--blue);cursor:pointer}
+.mtop{display:none}
+@media(max-width:820px){.mlay{grid-template-columns:1fr}.snav{display:none;position:static;max-height:none}.snav.open{display:block}
+.mtop{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.mtop button{border:0;background:var(--navy);color:#fff;border-radius:10px;padding:8px 12px;font:600 13px Poppins,Arial;cursor:pointer}.mtop b{color:var(--navy)}}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
 .tabs button{flex:0 0 auto;border:0;background:#fff;border-radius:12px;padding:10px 14px;font:600 14px Poppins,Arial;color:var(--blue);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .tabs button.on{background:var(--navy);color:#fff}
@@ -101,9 +115,19 @@ textarea{min-height:70px}
 .qrcard h4{font-size:17px;color:var(--navy);margin:6px 0 2px}
 .qrcard p{font-size:11px;color:var(--muted)}
 .rp{font-family:Arial,sans-serif;color:#111;font-size:11px}
-.rp h1{font-size:16px;margin:0 0 2px}.rp h2{font-size:13px;margin:14px 0 4px}.rp .m{color:#555;margin-bottom:8px}
+.rp h1{font-size:16px;margin:0 0 2px}.rp h2{font-size:13px;margin:14px 0 4px;page-break-after:avoid;break-after:avoid}.rp .m{color:#555;margin-bottom:8px}
 .rp table{width:100%;border-collapse:collapse;margin-top:4px}.rp th,.rp td{border:1px solid #bbb;padding:3px 5px;text-align:left;vertical-align:top}
 .rp th{background:#eee}.rp .fail{color:#b00;font-weight:700}.rp .one{page-break-inside:avoid;margin-top:12px}.rp .pb{page-break-before:always}
+.rp{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rp .band{background:#072E43;color:#fff;padding:10px 12px;border-radius:6px}.rp .band h1{color:#fff;margin:0}.rp .band .m{color:#cfe0ea;margin:2px 0 0}
+.rp .tiles{display:flex;gap:6px;margin:10px 0}.rp .tl{flex:1;border:1px solid #ccc;border-radius:6px;padding:6px;text-align:center}.rp .tl b{display:block;font-size:17px}.rp .tl small{font-size:9px;color:#555;text-transform:uppercase}
+.rp .tl.g{background:#eef7d9}.rp .tl.a{background:#fdf1df}.rp .tl.r{background:#fbebeb}
+.rp .ok{color:#2f6b00;font-weight:700}.rp .note{background:#f4f6f8;border-left:3px solid #064C73;padding:4px 6px;margin-top:4px}
+.rp .cover{min-height:85vh;display:flex;flex-direction:column;justify-content:center}.rp .cover h1{font-size:24px}.rp .cover .big{font-size:14px;margin:4px 0}
+.rp .stmt{border:1px solid #bbb;border-radius:6px;padding:10px;margin-top:18px;line-height:1.5}
+.rp .sig td{height:34px}
+.recmore{margin-top:10px;font-size:13px}.recmore a{color:var(--blue);font-weight:600;margin-right:14px;cursor:pointer}
+@page{margin:14mm 12mm 16mm 12mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:9px Arial;color:#666}@bottom-left{content:"Maniax Park Checks . View Emirates Sports Club LLC";font:9px Arial;color:#666}}
 .rbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}.rbar .btn{margin-top:0;padding:11px;font-size:13px}
 #printArea{display:none}
 /* cctv */
@@ -244,14 +268,19 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
   <!-- MANAGER -->
   <section id="vMgr" class="hide">
-    <div class="tabs" id="mgrTabs"></div>
-    <div id="mgrBody"></div>
+    <div class="mtop"><b id="mgrTitle"></b><button onclick="toggleNav()">Menu</button></div>
+    <div class="mlay">
+      <aside class="snav" id="mgrNav"></aside>
+      <div>
+        <div id="mgrBody"></div>
+      </div>
+    </div>
   </section>
 
   <input type="file" id="photoInput" accept="image/*" capture="environment" class="hide">
   <div id="printArea"></div>
 </main>
-<footer>Maniax Park Checks v1.6.1 . View Emirates Sports Club LLC</footer>
+<footer>Maniax Park Checks v1.7 . View Emirates Sports Club LLC</footer>
 
 <div id="pinModal" class="modal hide">
   <div class="sheet">
@@ -277,7 +306,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:20px}
 
 <script>
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbxccSYsCZvOqLrqAsf3ncAKuG1kDAzvxm6imNSWZRgVrah2hlJViT8YoAdX4oPauVVbpA/exec';
-var VERSION = '1.6.1';
+var VERSION = '1.7';
 var S = { boot: null, scan: null, answers: {}, energy: {}, photoTarget: null, pos: null, watchId: null, stream: null, scanning: false, mgr: null, mgrTab: 'dash', dashDate: null, dashOnlyProblems: false, pinMode: null, pin: '', busy: false };
 
 // ---------------------------------------------------------------- utilities
@@ -694,18 +723,48 @@ function openManager() {
   askPin('login');
 }
 function roleRank(r) { return { JUNIOR: 1, MANAGER: 2, CCTV: 2, OPSHOD: 3, CLEVEL: 4 }[r] || 0; }
+var PARK_ROADMAP = [
+  ['Air Maniax', 'Motor City'], ['Air Maniax', 'Al Quoz'], ['Air Maniax', 'Jimi Mall'], ['Air Maniax', 'Yas Mall'], ['Air Maniax', 'Marina Mall'],
+  ['Air Maniax', 'Arabian Centre'], ['Air Maniax', 'Nas Mall'], ['Air Maniax', 'Mercato'], ['Street Maniax', 'Al Quoz']
+];
+function navGroups() {
+  var r = roleRank(S.mgr.role), g = [];
+  if (S.mgr.role === 'CCTV') {
+    g.push({ id: 'cctv', name: 'CCTV', items: [['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'Daily report'], ['csum', 'CCTV summary']] });
+    g.push({ id: 'checks', name: 'Park checks', items: [['dash', 'Dashboard']] });
+  } else {
+    g.push({ id: 'checks', name: 'Park checks', items: [['dash', 'Dashboard'], ['alerts', 'Alerts'], ['log', 'Log'], ['records', 'Reports']] });
+    g.push({ id: 'cctv', name: 'CCTV', items: r >= 3 ? [['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'CCTV report'], ['csum', 'CCTV summary']] : [['obs', 'CCTV issues']] });
+    if (r >= 3) g.push({ id: 'admin', name: 'Setup', items: [['staff', 'Staff and PINs'], ['cps', 'Check points'], ['settings', 'Settings']] });
+  }
+  return g;
+}
 function renderMgr() {
   view('vMgr');
-  var tabs = [['dash', 'Dashboard'], ['alerts', 'Alerts'], ['log', 'Log'], ['records', 'Records']];
-  if (S.mgr.role === 'CCTV') tabs = [['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'Daily report'], ['csum', 'CCTV summary'], ['dash', 'Park checks']];
-  else if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['cctv', 'CCTV rounds'], ['obs', 'Observations'], ['crep', 'CCTV report'], ['csum', 'CCTV summary']]);
-  else tabs = tabs.concat([['obs', 'CCTV issues']]);
-  if (roleRank(S.mgr.role) >= 3) tabs = tabs.concat([['staff', 'Staff'], ['cps', 'Check points'], ['settings', 'Settings']]);
-  $('mgrTabs').innerHTML = tabs.map(function (t) { return '<button class="' + (S.mgrTab === t[0] ? 'on' : '') + '" onclick="mgrTab(\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('') +
-    '<button onclick="logout()">Log out ' + esc(S.mgr.name.split(' ')[0]) + '</button>';
+  S.navShut = S.navShut || {};
+  var groups = navGroups();
+  var title = '';
+  var h = groups.map(function (g) {
+    return '<div class="ngrp' + (S.navShut[g.id] ? ' shut' : '') + '" data-g="' + g.id + '"><button class="ngh" onclick="toggleGrp(this)">' + esc(g.name) + '<span class="chev">&#9662;</span></button><div class="nitems">' +
+      g.items.map(function (t) { if (S.mgrTab === t[0]) title = t[1]; return '<button class="' + (S.mgrTab === t[0] ? 'on' : '') + '" onclick="mgrTab(\'' + t[0] + '\')">' + esc(t[1]) + '</button>'; }).join('') + '</div></div>';
+  }).join('');
+  var live = (S.boot.parks || []).map(function (p) { return p.name.toLowerCase(); });
+  h += '<div class="ngrp' + (S.navShut.parks ? ' shut' : '') + '" data-g="parks"><button class="ngh" onclick="toggleGrp(this)">Parks<span class="chev">&#9662;</span></button><div class="nitems">' +
+    PARK_ROADMAP.map(function (p) {
+      var full = (p[0] + ' ' + p[1]).toLowerCase();
+      var isLive = live.indexOf(full) > -1;
+      var label = (p[0] === 'Street Maniax' ? 'Street Maniax ' : '') + p[1];
+      return isLive ? '<button onclick="mgrTab(\'dash\')">' + esc(label) + '<span class="nb live">Live</span></button>'
+        : '<button class="soon" tabindex="-1">' + esc(label) + '<span class="nb cs">Coming soon</span></button>';
+    }).join('') + '</div></div>';
+  h += '<button class="nout" onclick="logout()">Log out ' + esc(S.mgr.name.split(' ')[0]) + '</button>';
+  $('mgrNav').innerHTML = h;
+  $('mgrTitle').textContent = title;
   ({ dash: renderDash, alerts: renderAlerts, log: renderLog, records: renderRecords, staff: renderStaff, cps: renderCps, settings: renderSettings, cctv: renderCctv, obs: renderObs, csum: renderCsum, crep: renderCrep })[S.mgrTab]();
 }
-function mgrTab(t) { S.mgrTab = t; renderMgr(); }
+function toggleGrp(btn) { var g = btn.parentNode; g.classList.toggle('shut'); S.navShut = S.navShut || {}; S.navShut[g.getAttribute('data-g')] = g.classList.contains('shut'); }
+function toggleNav() { $('mgrNav').classList.toggle('open'); }
+function mgrTab(t) { S.mgrTab = t; $('mgrNav').classList.remove('open'); renderMgr(); window.scrollTo(0, 0); }
 function logout() { S.mgr = null; ssSet('mxpc_session', null); goHome(); }
 function mgrErr(j) {
   if (!S.mgr) { $('mgrBody').innerHTML = '<div class="err">' + esc(j.error) + '</div>'; setTimeout(function () { askPin('login'); }, 600); return; }
@@ -820,19 +879,20 @@ function renderRecords() {
   var today = todayDubai();
   var from = S.recFrom || addDays(today, -6), to = S.recTo || today, park = S.recPark || 'ALL';
   var opts = '<option value="ALL">All my parks</option>' + (S.boot.parks || []).map(function (p) { return '<option value="' + esc(p.id) + '"' + (p.id === park ? ' selected' : '') + '>' + esc(p.name) + '</option>'; }).join('');
-  $('mgrBody').innerHTML = '<div class="card"><h2>Compliance records</h2><p class="muted">Proof that checks were done, for Dubai Municipality or any inspection. Show log lists every checklist with the individual checks under it. Every check is kept permanently in the system, so any date can be pulled. Up to 92 days per log, 31 days for full checklists.</p>' +
+  $('mgrBody').innerHTML = '<div class="card"><h2>Reports</h2>' +
     '<label for="recPark">Park</label><select id="recPark">' + opts + '</select>' +
     '<div class="grid2"><div><label for="recFrom">From</label><input type="date" id="recFrom" value="' + esc(from) + '"></div><div><label for="recTo">To</label><input type="date" id="recTo" value="' + esc(to) + '"></div></div>' +
-    '<div class="rbar"><button class="btn b-orange" onclick="loadRecords(false)">Show log</button><button class="btn b-navy" onclick="recordsAction(\'printLog\')">Print log</button>' +
-    '<button class="btn b-navy" onclick="recordsAction(\'printFull\')">Print full checklists</button><button class="btn b-light" onclick="recordsAction(\'csv\')">Download Excel (CSV)</button></div></div>' +
+    '<div class="rbar"><button class="btn b-orange" onclick="recordsAction(\'internal\')">Internal summary</button><button class="btn b-navy" onclick="recordsAction(\'inspection\')">Inspection report</button></div>' +
+    '<p class="muted" style="margin-top:8px"><b>Internal summary</b> is for management: scores, missed checks, failures, flags and open alerts. <b>Inspection report</b> is for Dubai Municipality or any inspector: every checklist in full with actions taken, no internal flags. Both open ready to print or save as PDF. Records are kept permanently.</p>' +
+    '<div class="recmore"><a onclick="loadRecords()">View on screen</a><a onclick="recordsAction(\'csv\')">Download Excel (CSV)</a></div></div>' +
     '<div id="recOut"></div>';
 }
 function recInputs() {
   S.recPark = $('recPark').value; S.recFrom = $('recFrom').value; S.recTo = $('recTo').value;
   return { session: S.mgr.session, park: S.recPark, from: S.recFrom, to: S.recTo };
 }
-async function fetchRecords(full) {
-  var q = recInputs(); q.full = full;
+async function fetchRecords(full, fails) {
+  var q = recInputs(); q.full = full; q.fails = !!fails;
   $('recOut').innerHTML = '<div class="card muted">Loading records</div>';
   var j = await api('records', q);
   if (!j.ok) { $('recOut').innerHTML = '<div class="err">' + esc(j.error) + '</div>'; return null; }
@@ -925,19 +985,105 @@ function printOneSub() {
     subBlockHtml(one, j.answers, en, parkName, ''));
 }
 async function recordsAction(kind) {
-  var full = kind !== 'printLog';
-  var j = await fetchRecords(full);
+  var j = await fetchRecords(kind !== 'internal', kind === 'internal');
   if (!j) return;
-  $('recOut').innerHTML = '<div class="card muted">' + j.rows.length + ' checks found.' + (kind === 'csv' ? ' Download started.' : ' Print window opened.') + '</div>';
+  $('recOut').innerHTML = '<div class="card muted">' + j.rows.length + ' checks found.' + (kind === 'csv' ? ' Download started.' : ' Print window opened. Choose Save as PDF to keep a copy.') + '</div>';
   if (kind === 'csv') { downloadCsv(j); return; }
-  var html = printHead(j, kind === 'printLog' ? 'Checklist completion log' : 'Checklist records with every check') + dailyHtml(j, true);
-  if (kind === 'printLog') {
-    html += '<h2>Checks done (' + j.rows.length + ')</h2><table><tr><th>Date</th><th>Time</th><th>Park</th><th>Check</th><th>Check point</th><th>Staff</th><th>Timing</th><th>Items</th><th>Fails</th></tr>' +
-      j.rows.map(function (r) { return '<tr><td>' + esc(r.date) + '</td><td>' + esc(r.time) + '</td><td>' + esc(r.park) + '</td><td>' + esc(r.what) + '</td><td>' + esc(r.point) + '</td><td>' + esc(r.staff) + '</td><td>' + esc(r.timing) + '</td><td>' + esc(r.items) + '</td><td' + (r.fails && r.fails !== '0' ? ' class="fail"' : '') + '>' + esc(r.fails) + '</td></tr>'; }).join('') + '</table>';
-  } else {
-    html += j.rows.map(function (r, i) { return subBlockHtml(r, r.answers, r.energy, j.parks[r.park] || r.park, i === 0 ? 'pb' : ''); }).join('');
+  doPrint(kind === 'internal' ? internalReport(j) : inspectionReport(j));
+}
+function parkTotals(j, pid) {
+  var t = { due: 0, onTime: 0, late: 0, missed: 0, open: 0 };
+  j.daily.forEach(function (d) { if (d.park !== pid || d.closed) return; t.due += d.expected; t.onTime += d.onTime; t.late += d.late; t.missed += d.missed; t.open += d.pending; });
+  return t;
+}
+function pctOf(a, b) { return b ? Math.round((a / b) * 100) + '%' : '0%'; }
+var ALERT_NAMES = { CHECK_FAIL: 'Check failed', MISSED: 'Missed check', AC_RULE: 'AC rule', TEMPERATURE: 'Temperature', CLOSING_ENERGY: 'Closing energy', FALSIFICATION: 'Flagged for review' };
+function internalReport(j) {
+  var parkIds = Object.keys(j.parks);
+  var h = '<div class="band"><h1>Park checks internal summary</h1><div class="m">' + esc(j.from) + ' to ' + esc(j.to) + '. Generated ' + esc(j.generated) + ' by ' + esc(j.by) + '. For internal use only.</div></div>';
+  parkIds.forEach(function (pid, pi) {
+    var name = j.parks[pid];
+    var t = parkTotals(j, pid);
+    var rows = j.rows.filter(function (r) { return r.park === pid; });
+    var fails = [];
+    rows.forEach(function (r) { (r.answers || []).forEach(function (a) { if (a.result === 'FAIL') fails.push({ r: r, a: a }); }); if (r.energy && r.energy.alert) fails.push({ r: r, e: r.energy }); });
+    var flagged = rows.filter(function (r) { return r.flags; });
+    var miss = j.missed.filter(function (m) { return m.park === pid; });
+    var openA = j.alerts.filter(function (a) { return a.park === pid && a.status === 'Open'; });
+    h += '<div class="' + (pi ? 'pb' : '') + '"><h2 style="font-size:15px;margin-top:14px">' + esc(name) + '</h2>' +
+      '<div class="tiles"><div class="tl g"><b>' + pctOf(t.onTime, t.due) + '</b><small>On time</small></div><div class="tl a"><b>' + t.late + '</b><small>Late</small></div>' +
+      '<div class="tl r"><b>' + t.missed + '</b><small>Missed</small></div><div class="tl r"><b>' + fails.length + '</b><small>Failed items</small></div>' +
+      (j.role === 'OPSHOD' || j.role === 'CLEVEL' ? '<div class="tl a"><b>' + flagged.length + '</b><small>Flagged</small></div>' : '') +
+      '<div class="tl"><b>' + openA.length + '</b><small>Open alerts</small></div></div>';
+    h += '<h2>By day</h2><table><tr><th>Date</th><th>Due</th><th>On time</th><th>Late</th><th>Missed</th><th>Score</th></tr>' +
+      j.daily.filter(function (d) { return d.park === pid; }).map(function (d) {
+        if (d.closed) return '<tr><td>' + esc(d.date) + '</td><td colspan="5">Closed</td></tr>';
+        return '<tr><td>' + esc(d.date) + '</td><td>' + d.expected + '</td><td>' + d.onTime + '</td><td>' + d.late + '</td><td' + (d.missed ? ' class="fail"' : '') + '>' + d.missed + (d.pending ? ' (' + d.pending + ' still due)' : '') + '</td><td>' + pctOf(d.onTime, d.expected) + '</td></tr>';
+      }).join('') + '</table>';
+    h += '<h2>Missed checks (' + miss.length + ')</h2>' + (miss.length ? '<table><tr><th>Date</th><th>Check</th><th>Due</th></tr>' + miss.map(function (m) { return '<tr><td>' + esc(m.date) + '</td><td>' + esc(m.slot) + ': ' + esc(m.name) + '</td><td>' + esc(m.window) + ', late until ' + esc(m.lateTo) + '</td></tr>'; }).join('') + '</table>' : '<p class="ok">None.</p>');
+    h += '<h2>Failed items (' + fails.length + ')</h2>' + (fails.length ? '<table><tr><th>Date</th><th>Check</th><th>Item</th><th>Staff</th><th>Comment</th></tr>' + fails.map(function (f) {
+      var item = f.a ? esc(f.a.prompt) + ': <span class="fail">' + esc(f.a.answer) + '</span>' : '<span class="fail">' + esc(f.e.alert) + '</span>';
+      var com = f.a ? esc(f.a.comment) + (f.a.photo ? ' <a href="' + esc(f.a.photo) + '">Photo</a>' : '') : esc(f.e.comment) + (f.e.photo ? ' <a href="' + esc(f.e.photo) + '">Photo</a>' : '');
+      return '<tr><td>' + esc(f.r.date) + ' ' + esc(f.r.time.substring(0, 5)) + '</td><td>' + esc(f.r.what) + '</td><td>' + item + '</td><td>' + esc(f.r.staff) + '</td><td>' + com + '</td></tr>';
+    }).join('') + '</table>' : '<p class="ok">None.</p>');
+    if (j.role === 'OPSHOD' || j.role === 'CLEVEL') {
+      h += '<h2>Flagged for review (' + flagged.length + ')</h2>' + (flagged.length ? '<table><tr><th>Date</th><th>Check</th><th>Staff</th><th>Took</th><th>Why flagged</th></tr>' + flagged.map(function (r) { return '<tr><td>' + esc(r.date) + ' ' + esc(r.time.substring(0, 5)) + '</td><td>' + esc(r.what) + '</td><td>' + esc(r.staff) + '</td><td>' + esc(fmtDur(r.duration)) + '</td><td>' + esc(r.flags) + '</td></tr>'; }).join('') + '</table>' : '<p class="ok">None.</p>');
+    }
+    h += '<h2>Open alerts (' + openA.length + ')</h2>' + (openA.length ? '<table><tr><th>Raised</th><th>Type</th><th>Detail</th></tr>' + openA.map(function (a) { return '<tr><td>' + esc(a.date) + ' ' + esc(a.time) + '</td><td>' + esc(ALERT_NAMES[a.type] || a.type) + '</td><td>' + esc(a.detail) + '</td></tr>'; }).join('') + '</table>' : '<p class="ok">None.</p>');
+    var staff = {};
+    rows.forEach(function (r) { staff[r.staff] = (staff[r.staff] || 0) + 1; });
+    var sl = Object.keys(staff).sort(function (a, b) { return staff[b] - staff[a]; });
+    h += '<h2>Checks by staff</h2>' + (sl.length ? '<table><tr><th>Staff</th><th>Checks done</th></tr>' + sl.map(function (n) { return '<tr><td>' + esc(n) + '</td><td>' + staff[n] + '</td></tr>'; }).join('') + '</table>' : '<p>No checks in this period.</p>') + '</div>';
+  });
+  return h;
+}
+function inspectionReport(j) {
+  var parkIds = Object.keys(j.parks);
+  var names = parkIds.map(function (k) { return j.parks[k]; }).join(', ');
+  var bySub = {};
+  j.alerts.forEach(function (a) { if (a.subId && a.type !== 'FALSIFICATION') (bySub[a.subId] = bySub[a.subId] || []).push(a); });
+  var h = '<div class="cover"><div style="font-size:11px;letter-spacing:2px;color:#555">VIEW EMIRATES SPORTS CLUB LLC</div><h1>Safety and operations checklist records</h1>' +
+    '<div class="big"><b>' + esc(names) + '</b></div><div class="big">Period ' + esc(j.from) + ' to ' + esc(j.to) + '</div>' +
+    '<div class="m">Report generated ' + esc(j.generated) + ' (Dubai time) by ' + esc(j.by) + ' from the Maniax Park Checks system.</div>' +
+    '<div class="stmt"><b>How these records are kept</b><br>Opening, closing, safety, cafe, play area and energy and temperature checks are completed on site in the Maniax Park Checks system. ' +
+    'Staff scan a fixed QR code at each check point and sign every checklist with their personal PIN. The system records the staff member, the date and time, and every individual check and answer. ' +
+    'Any failed item requires a comment and photo and raises an alert to management, which is closed with the action taken. Records are stored centrally and kept permanently.</div>' +
+    '<table class="sig" style="margin-top:24px"><tr><th style="width:30%">Reviewed by</th><td></td></tr><tr><th>Position</th><td></td></tr><tr><th>Signature and date</th><td></td></tr></table></div>';
+  h += '<div class="pb"><h2>Summary</h2><table><tr><th>Park</th><th>Checks due</th><th>Completed on time</th><th>Completed late</th><th>Not completed</th><th>Completion</th></tr>' +
+    parkIds.map(function (pid) { var t = parkTotals(j, pid); return '<tr><td>' + esc(j.parks[pid]) + '</td><td>' + t.due + '</td><td>' + t.onTime + '</td><td>' + t.late + '</td><td>' + t.missed + '</td><td>' + pctOf(t.onTime + t.late, t.due) + '</td></tr>'; }).join('') + '</table>' +
+    dailyHtml(j, true) + '</div>';
+  parkIds.forEach(function (pid) {
+    var rows = j.rows.filter(function (r) { return r.park === pid; });
+    h += '<div class="pb"><h2 style="font-size:15px">' + esc(j.parks[pid]) + ': checklist records (' + rows.length + ')</h2>';
+    var lastDay = '';
+    rows.forEach(function (r) {
+      if (r.date !== lastDay) { h += '<h2 style="margin-top:16px;border-bottom:2px solid #072E43;padding-bottom:2px">' + esc(r.date) + '</h2>'; lastDay = r.date; }
+      h += inspBlock(r, bySub[r.id] || []);
+    });
+    if (!rows.length) h += '<p>No checks recorded in this period.</p>';
+    h += '</div>';
+  });
+  return h;
+}
+function inspBlock(r, alerts) {
+  var h = '<div class="one"><table><tr><th colspan="3" style="background:#e6eef4">' + esc(r.what) + (r.point && r.point !== r.what ? ' . ' + esc(r.point) : '') +
+    '<span style="float:right;font-weight:400">' + esc(r.time.substring(0, 5)) + ' . ' + esc(r.staff) + ' . ' + esc(r.timing) + '</span></th></tr>';
+  if (r.answers && r.answers.length) {
+    h += '<tr><th style="width:6%">#</th><th>Check</th><th style="width:18%">Result</th></tr>' + r.answers.map(function (a) {
+      return '<tr><td>' + esc(a.no) + '</td><td>' + (a.section ? esc(a.section) + '. ' : '') + esc(a.prompt) + (a.comment ? '<div class="note">' + esc(a.comment) + '</div>' : '') + '</td><td' + (a.result === 'FAIL' ? ' class="fail"' : '') + '>' + esc(a.answer) + '</td></tr>';
+    }).join('');
   }
-  doPrint(html);
+  if (r.energy) {
+    var e = r.energy;
+    [['AC', e.ac], ['Setpoint C', e.setpoint], ['Customers in', e.customers], ['Reason off', e.offReason], ['Temperature C', e.temp], ['Lights off', e.lights], ['Equipment off', e.equipment], ['AC all off', e.acAllOff], ['Result', e.result], ['Comment', e.comment]]
+      .filter(function (x) { return x[1]; }).forEach(function (x) { h += '<tr><td></td><td>' + esc(x[0]) + '</td><td' + (x[0] === 'Result' && x[1] !== 'OK' ? ' class="fail"' : '') + '>' + esc(x[1]) + '</td></tr>'; });
+  }
+  h += '</table>';
+  alerts.forEach(function (a) {
+    h += '<div class="note"><b>' + esc(ALERT_NAMES[a.type] || a.type) + ':</b> ' + esc(a.detail) + '<br>' +
+      (a.status === 'Open' ? '<b>Action:</b> open, being followed up.' : '<b>Action taken:</b> ' + esc(a.note || 'Closed') + ' (closed by ' + esc(a.closedBy) + ', ' + esc(a.closedAt) + ')') + '</div>';
+  });
+  return h + '<div style="font-size:9px;color:#777;margin-top:2px">Ref ' + esc(r.id) + '</div></div>';
 }
 function csvCell(v) { v = String(v === undefined || v === null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function downloadCsv(j) {
